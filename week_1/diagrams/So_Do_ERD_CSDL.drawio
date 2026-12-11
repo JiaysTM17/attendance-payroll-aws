@@ -1,0 +1,93 @@
+<mxfile host="Electron" modified="2026-12-07T14:10:00.000Z" agent="Draw.io" version="24.0.0" type="device">
+  <diagram id="erd-rds-postgresql" name="ERD PostgreSQL">
+    <mxGraphModel dx="1420" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="920" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <mxCell id="title" value="SƠ ĐỒ THỰC THỂ KẾT HỢP (ERD) - CƠ SỞ DỮ LIỆU POSTGRESQL (AMAZON RDS)&#xa;Hệ thống Attendance and Payroll System for Small Enterprises (Phase 1)" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=15;fontStyle=1;fontColor=#111827;" vertex="1" parent="1">
+          <mxGeometry x="30" y="15" width="1000" height="45" as="geometry"/>
+        </mxCell>
+
+        <!-- Table: departments -->
+        <mxCell id="t_dept" value="departments" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;fillColor=#E5E7EB;strokeColor=#1F2937;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="40" y="100" width="260" height="132" as="geometry"/>
+        </mxCell>
+        <mxCell id="t_dept_c" value="PK  department_id : SERIAL&#xa;    department_code : VARCHAR(20)&#xa;    department_name : VARCHAR(100)&#xa;    created_at : TIMESTAMPTZ" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;" vertex="1" parent="t_dept">
+          <mxGeometry y="28" width="260" height="104" as="geometry"/>
+        </mxCell>
+
+        <!-- Table: employees -->
+        <mxCell id="t_emp" value="employees" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;fillColor=#E5E7EB;strokeColor=#1F2937;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="420" y="90" width="330" height="260" as="geometry"/>
+        </mxCell>
+        <mxCell id="t_emp_c" value="PK  employee_id : SERIAL&#xa;FK  department_id : INT -&gt; departments&#xa;    employee_code : VARCHAR(20)&#xa;    full_name, email : VARCHAR&#xa;    password_hash : VARCHAR(255)&#xa;    role : VARCHAR(20) (HR / EMPLOYEE)&#xa;    base_salary : NUMERIC(15,2)&#xa;    dependents_count : INT&#xa;    tax_code_encrypted : TEXT (KMS)&#xa;    bank_account_encrypted : TEXT (KMS)&#xa;    is_active, joined_date, created_at" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;" vertex="1" parent="t_emp">
+          <mxGeometry y="28" width="330" height="232" as="geometry"/>
+        </mxCell>
+
+        <!-- Table: leave_requests -->
+        <mxCell id="t_leave" value="leave_requests" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;fillColor=#E5E7EB;strokeColor=#1F2937;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="910" y="90" width="340" height="185" as="geometry"/>
+        </mxCell>
+        <mxCell id="t_leave_c" value="PK  leave_id : SERIAL&#xa;FK  employee_id : INT -&gt; employees&#xa;FK  approved_by : INT -&gt; employees&#xa;    leave_type : VARCHAR(30)&#xa;    start_date, end_date : DATE&#xa;    reason : TEXT&#xa;    status : VARCHAR(20) (PENDING/APPROVED)&#xa;    created_at : TIMESTAMPTZ" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;" vertex="1" parent="t_leave">
+          <mxGeometry y="28" width="340" height="157" as="geometry"/>
+        </mxCell>
+
+        <!-- Table: attendance_records -->
+        <mxCell id="t_att" value="attendance_records" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;fillColor=#E5E7EB;strokeColor=#1F2937;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="40" y="340" width="300" height="185" as="geometry"/>
+        </mxCell>
+        <mxCell id="t_att_c" value="PK  attendance_id : SERIAL&#xa;FK  employee_id : INT -&gt; employees&#xa;    work_date : DATE&#xa;    check_in_time, check_out_time&#xa;    worked_hours, overtime_hours&#xa;    status : VARCHAR(20) (PRESENT/LATE)&#xa;    note : TEXT" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;" vertex="1" parent="t_att">
+          <mxGeometry y="28" width="300" height="157" as="geometry"/>
+        </mxCell>
+
+        <!-- Table: payslips -->
+        <mxCell id="t_slip" value="payslips" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;fillColor=#E5E7EB;strokeColor=#1F2937;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="420" y="450" width="330" height="225" as="geometry"/>
+        </mxCell>
+        <mxCell id="t_slip_c" value="PK  payslip_id : SERIAL&#xa;FK  payroll_run_id : INT -&gt; payroll_runs&#xa;FK  employee_id : INT -&gt; employees&#xa;    working_days, overtime_hours&#xa;    gross_salary, social_insurance&#xa;    personal_income_tax, net_salary&#xa;    s3_bucket, s3_object_key&#xa;    pdf_generated_at, notified_at" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;" vertex="1" parent="t_slip">
+          <mxGeometry y="28" width="330" height="197" as="geometry"/>
+        </mxCell>
+
+        <!-- Table: payroll_runs -->
+        <mxCell id="t_run" value="payroll_runs" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;fillColor=#E5E7EB;strokeColor=#1F2937;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="910" y="340" width="340" height="165" as="geometry"/>
+        </mxCell>
+        <mxCell id="t_run_c" value="PK  payroll_run_id : SERIAL&#xa;FK  rule_id : INT -&gt; payroll_rules&#xa;FK  run_by : INT -&gt; employees&#xa;    pay_month, pay_year : INT&#xa;    status : VARCHAR(20) (DRAFT/FINALIZED)&#xa;    created_at : TIMESTAMPTZ" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;" vertex="1" parent="t_run">
+          <mxGeometry y="28" width="340" height="137" as="geometry"/>
+        </mxCell>
+
+        <!-- Table: payroll_rules -->
+        <mxCell id="t_rule" value="payroll_rules" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=28;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;fillColor=#E5E7EB;strokeColor=#1F2937;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="910" y="570" width="340" height="215" as="geometry"/>
+        </mxCell>
+        <mxCell id="t_rule_c" value="PK  rule_id : SERIAL&#xa;    rule_name : VARCHAR(100) UNIQUE&#xa;    effective_from : DATE&#xa;    standard_working_days, overtime_multiplier&#xa;    si_employee_rate, hi_employee_rate&#xa;    ui_employee_rate&#xa;    personal_deduction, dependent_deduction&#xa;    tax_brackets_json : JSONB, is_active" style="text;strokeColor=none;fillColor=#FFFFFF;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=11;" vertex="1" parent="t_rule">
+          <mxGeometry y="28" width="340" height="187" as="geometry"/>
+        </mxCell>
+
+        <!-- Relationships -->
+        <mxCell id="r1" value="1 : N" style="edgeStyle=entityRelationEdgeStyle;fontSize=11;endArrow=ERmany;startArrow=ERone;strokeWidth=1.5;" edge="1" parent="1" source="t_dept" target="t_emp">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="r2" value="1 : N" style="edgeStyle=entityRelationEdgeStyle;fontSize=11;endArrow=ERmany;startArrow=ERone;strokeWidth=1.5;" edge="1" parent="1" source="t_emp" target="t_leave">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="r3" value="1 : N" style="edgeStyle=entityRelationEdgeStyle;fontSize=11;endArrow=ERmany;startArrow=ERone;strokeWidth=1.5;" edge="1" parent="1" source="t_emp" target="t_att">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="r4" value="1 : N" style="edgeStyle=entityRelationEdgeStyle;fontSize=11;endArrow=ERmany;startArrow=ERone;strokeWidth=1.5;" edge="1" parent="1" source="t_emp" target="t_slip">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="r5" value="1 : N" style="edgeStyle=entityRelationEdgeStyle;fontSize=11;endArrow=ERmany;startArrow=ERone;strokeWidth=1.5;" edge="1" parent="1" source="t_emp" target="t_run">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="r6" value="1 : N" style="edgeStyle=entityRelationEdgeStyle;fontSize=11;endArrow=ERmany;startArrow=ERone;strokeWidth=1.5;" edge="1" parent="1" source="t_run" target="t_slip">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="r7" value="1 : N" style="edgeStyle=entityRelationEdgeStyle;fontSize=11;endArrow=ERmany;startArrow=ERone;strokeWidth=1.5;" edge="1" parent="1" source="t_rule" target="t_run">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
