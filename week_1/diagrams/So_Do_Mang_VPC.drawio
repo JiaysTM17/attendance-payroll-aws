@@ -1,0 +1,61 @@
+<mxfile host="Electron" modified="2026-12-07T14:10:00.000Z" agent="Draw.io" version="24.0.0" type="device">
+  <diagram id="vpc-network-week1" name="VPC Network Design">
+    <mxGraphModel dx="1380" dy="820" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1300" pageHeight="820" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <mxCell id="title" value="QUY HOẠCH MẠNG AMAZON VPC (TUẦN 1 - FOUNDATION)&#xa;VPC CIDR: 10.0.0.0/16 | Region: us-east-1 | High Availability trên 2 Availability Zones" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=15;fontStyle=1;fontColor=#111827;" vertex="1" parent="1">
+          <mxGeometry x="30" y="15" width="950" height="45" as="geometry"/>
+        </mxCell>
+
+        <!-- Internet Gateway -->
+        <mxCell id="igw" value="Internet Gateway (IGW)&#xa;AttendancePayroll-igw&#xa;Định tuyến 0.0.0.0/0 cho Public Subnets" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#8C4FFF;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=11;fontStyle=1;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.internet_gateway;" vertex="1" parent="1">
+          <mxGeometry x="610" y="75" width="64" height="64" as="geometry"/>
+        </mxCell>
+
+        <!-- VPC Container -->
+        <mxCell id="vpc" value="Amazon VPC: AttendancePayroll-vpc (10.0.0.0/16)" style="points=[[0,0],[0.25,0],[0.5,0],[0.75,0],[1,0],[1,0.25],[1,0.5],[1,0.75],[1,1],[0.75,1],[0.5,1],[0.25,1],[0,1],[0,0.75],[0,0.5],[0,0.25]];outlineConnect=0;gradientColor=none;html=1;whiteSpace=wrap;fontSize=13;fontStyle=1;container=1;pointerEvents=0;collapsible=0;recursiveResize=0;shape=mxgraph.aws4.group;grIcon=mxgraph.aws4.group_vpc;strokeColor=#248814;fillColor=none;verticalAlign=top;align=left;spacingLeft=30;fontColor=#248814;" vertex="1" parent="1">
+          <mxGeometry x="40" y="210" width="1200" height="570" as="geometry"/>
+        </mxCell>
+
+        <!-- AZ 1 -->
+        <mxCell id="az1" value="Availability Zone 1 (us-east-1a)" style="rounded=0;whiteSpace=wrap;html=1;dashed=1;strokeColor=#6B7280;fillColor=#F9FAFB;verticalAlign=top;align=left;spacingLeft=10;spacingTop=6;fontSize=12;fontStyle=1;container=1;collapsible=0;" vertex="1" parent="vpc">
+          <mxGeometry x="30" y="45" width="550" height="500" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="pub1" value="Public Subnet 1 (10.0.1.0/24)&#xa;Route Table: AttendancePayroll-public-rt (0.0.0.0/0 -&gt; IGW)&#xa;Auto-assign Public IP: Enabled&#xa;Tài nguyên: Elastic Beanstalk / ALB / WebApp EC2&#xa;Security Group: WebApp SG (Inbound: TCP 80, 443)" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#248814;fillColor=#F2F8F0;align=left;verticalAlign=top;spacingLeft=12;spacingTop=10;fontSize=11;fontColor=#111827;" vertex="1" parent="az1">
+          <mxGeometry x="25" y="45" width="500" height="170" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="priv1" value="Private Subnet 1 (10.0.11.0/24)&#xa;Route Table: AttendancePayroll-private-rt (Local 10.0.0.0/16 only)&#xa;Auto-assign Public IP: Disabled (Cô lập khỏi Internet)&#xa;Tài nguyên: Amazon RDS Primary Instance (PostgreSQL)&#xa;Security Group: RDS SG (Inbound: TCP 5432 từ WebApp SG)" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#147EBA;fillColor=#EEF7FC;align=left;verticalAlign=top;spacingLeft=12;spacingTop=10;fontSize=11;fontColor=#111827;" vertex="1" parent="az1">
+          <mxGeometry x="25" y="290" width="500" height="170" as="geometry"/>
+        </mxCell>
+
+        <!-- AZ 2 -->
+        <mxCell id="az2" value="Availability Zone 2 (us-east-1b)" style="rounded=0;whiteSpace=wrap;html=1;dashed=1;strokeColor=#6B7280;fillColor=#F9FAFB;verticalAlign=top;align=left;spacingLeft=10;spacingTop=6;fontSize=12;fontStyle=1;container=1;collapsible=0;" vertex="1" parent="vpc">
+          <mxGeometry x="620" y="45" width="550" height="500" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="pub2" value="Public Subnet 2 (10.0.2.0/24)&#xa;Route Table: AttendancePayroll-public-rt (0.0.0.0/0 -&gt; IGW)&#xa;Auto-assign Public IP: Enabled&#xa;Tài nguyên: Load Balancer / Backup WebApp Node&#xa;Security Group: WebApp SG (Inbound: TCP 80, 443)" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#248814;fillColor=#F2F8F0;align=left;verticalAlign=top;spacingLeft=12;spacingTop=10;fontSize=11;fontColor=#111827;" vertex="1" parent="az2">
+          <mxGeometry x="25" y="45" width="500" height="170" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="priv2" value="Private Subnet 2 (10.0.12.0/24)&#xa;Route Table: AttendancePayroll-private-rt (Local 10.0.0.0/16 only)&#xa;Auto-assign Public IP: Disabled (Cô lập khỏi Internet)&#xa;Tài nguyên: DB Subnet Group (AZ dự phòng cho Amazon RDS)&#xa;Security Group: RDS SG (Inbound: TCP 5432 từ WebApp SG)" style="rounded=0;whiteSpace=wrap;html=1;strokeColor=#147EBA;fillColor=#EEF7FC;align=left;verticalAlign=top;spacingLeft=12;spacingTop=10;fontSize=11;fontColor=#111827;" vertex="1" parent="az2">
+          <mxGeometry x="25" y="290" width="500" height="170" as="geometry"/>
+        </mxCell>
+
+        <!-- Edges -->
+        <mxCell id="e1" value="IGW Route" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;strokeWidth=2;strokeColor=#248814;" edge="1" parent="1" source="igw" target="pub1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="IGW Route" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;strokeWidth=2;strokeColor=#248814;" edge="1" parent="1" source="igw" target="pub2">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="TCP 5432" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=11;fontStyle=1;strokeWidth=2;strokeColor=#147EBA;" edge="1" parent="az1" source="pub1" target="priv1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
