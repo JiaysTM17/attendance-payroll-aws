@@ -119,6 +119,19 @@ class TestAttendancePayrollBackend(unittest.TestCase):
         self.assertEqual(r_dl.status_code, 200)
         self.assertIn("NV002.pdf", r_dl.get_json()["download_url"])
 
+    def test_06_hr_update_employee_and_list_runs(self):
+        self.login("hr.demo@smallbiz.local")
+        r_emps = self.client.get("/api/employees")
+        self.assertEqual(r_emps.status_code, 200)
+        target_id = r_emps.get_json()["employees"][1]["employee_id"]
+
+        r_upd = self.client.put(f"/api/employees/{target_id}", json={"base_salary": 24000000, "dependents_count": 1})
+        self.assertEqual(r_upd.status_code, 200)
+
+        r_runs = self.client.get("/api/payroll/runs")
+        self.assertEqual(r_runs.status_code, 200)
+        self.assertGreaterEqual(len(r_runs.get_json()["runs"]), 1)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

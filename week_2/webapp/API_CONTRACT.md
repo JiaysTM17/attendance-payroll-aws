@@ -10,11 +10,11 @@ Tài liệu này giúp **Vy** (Frontend + Elastic Beanstalk + AWS Lambda) tích 
 - `GET /health` -> Kiểm tra trạng thái Elastic Beanstalk (`200 OK`).
 - `POST /api/auth/login` (JSON: `{email, password}`), `POST /api/auth/logout`, `GET /api/auth/me`
 - `GET /api/departments`
-- `GET /api/employees`, `POST /api/employees` *(Chỉ `HR`)*
+- `GET /api/employees`, `POST /api/employees`, `PUT /api/employees/<employee_id>` *(Chỉ `HR`)*
 - `POST /api/attendance/checkin`, `POST /api/attendance/checkout`, `GET /api/attendance`
 - `POST /api/leaves`, `GET /api/leaves`, `PUT /api/leaves/<leave_id>/decision` (`{status: "APPROVED" | "REJECTED"}`)
 - `GET /api/payroll/rules`, `PUT /api/payroll/rules/<rule_id>`
-- `POST /api/payroll/run` (`{pay_month, pay_year}`), `POST /api/payroll/<run_id>/finalize`
+- `GET /api/payroll/runs`, `POST /api/payroll/run` (`{pay_month, pay_year}`), `POST /api/payroll/<run_id>/finalize`
 - `GET /api/payslips`, `GET /api/payslips/<payslip_id>/download` -> trả về `{download_url}` (S3 Pre-signed URL).
 
 ## 3. JSON Payload Backend gửi sang AWS Lambda (để Vy viết hàm Lambda)

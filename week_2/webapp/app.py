@@ -168,6 +168,45 @@ def create_employee():
         db.close()
 
 
+@app.route("/api/employees/<int:emp_id>", methods=["PUT"])
+@hr_required
+def update_employee(emp_id):
+    data = request.get_json(silent=True) or {}
+    db = get_db()
+    try:
+        emp = db.fetch_one("SELECT * FROM employees WHERE employee_id = %s", (emp_id,))
+        if not emp:
+            return jsonify({"error": "Khong tim thay nhan vien"}), 404
+
+        tax_enc = encrypt_sensitive_text(data["tax_code"]) if data.get("tax_code") else emp["tax_code_encrypted"]
+        bank_enc = encrypt_sensitive_text(data["bank_account"]) if data.get("bank_account") else emp["bank_account_encrypted"]
+        active_val = emp["is_active"]
+        if "is_active" in data:
+            active_val = bool(data["is_active"]) if not db.is_sqlite else (1 if data["is_active"] else 0)
+
+        db.execute(
+            """UPDATE employees
+               SET full_name = %s, role = %s, department_id = %s,
+                   base_salary = %s, dependents_count = %s,
+                   tax_code_encrypted = %s, bank_account_encrypted = %s, is_active = %s
+               WHERE employee_id = %s""",
+            (
+                data.get("full_name", emp["full_name"]),
+                data.get("role", emp["role"]),
+                data.get("department_id", emp["department_id"]),
+                float(data.get("base_salary", emp["base_salary"])),
+                int(data.get("dependents_count", emp["dependents_count"])),
+                tax_enc,
+                bank_enc,
+                active_val,
+                emp_id,
+            ),
+        )
+        return jsonify({"employee_id": emp_id, "message": "Cap nhat nhan vien thanh cong"}), 200
+    finally:
+        db.close()
+
+
 # --- 3. CHAM CONG (ATTENDANCE) ---
 @app.route("/api/attendance/checkin", methods=["POST"])
 @login_required
@@ -336,6 +375,17 @@ def update_payroll_rule(rule_id):
             ),
         )
         return jsonify({"message": "Cap nhat quy tac luong thanh cong"}), 200
+    finally:
+        db.close()
+
+
+@app.route("/api/payroll/runs", methods=["GET"])
+@hr_required
+def list_payroll_runs():
+    db = get_db()
+    try:
+        rows = db.fetch_all("SELECT * FROM payroll_runs ORDER BY pay_year DESC, pay_month DESC")
+        return jsonify({"runs": rows}), 200
     finally:
         db.close()
 
