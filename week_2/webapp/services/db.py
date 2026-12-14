@@ -1,8 +1,22 @@
 import json
 import sqlite3
+from datetime import date, datetime
+from decimal import Decimal
 from werkzeug.security import generate_password_hash
 from config import Config
 from services.kms_service import encrypt_sensitive_text
+
+
+def _normalize_row(row):
+    out = {}
+    for k, v in dict(row).items():
+        if isinstance(v, Decimal):
+            out[k] = float(v)
+        elif isinstance(v, (datetime, date)):
+            out[k] = v.isoformat()
+        else:
+            out[k] = v
+    return out
 
 
 class DBWrapper:
@@ -35,14 +49,14 @@ class DBWrapper:
         cur.execute(self._fmt(query), params)
         rows = cur.fetchall()
         cur.close()
-        return [dict(r) for r in rows]
+        return [_normalize_row(r) for r in rows]
 
     def fetch_one(self, query, params=()):
         cur = self.conn.cursor()
         cur.execute(self._fmt(query), params)
         row = cur.fetchone()
         cur.close()
-        return dict(row) if row else None
+        return _normalize_row(row) if row else None
 
     def execute(self, query, params=()):
         cur = self.conn.cursor()
