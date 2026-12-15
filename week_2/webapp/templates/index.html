@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance & Payroll System - Small Enterprises</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="/static/css/style.css" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="#">Attendance &amp; Payroll System</a>
+            <div class="d-flex align-items-center gap-3 text-white" id="navUserBox" style="display: none !important;">
+                <span id="navUserInfo" class="small"></span>
+                <button class="btn btn-outline-light btn-sm" id="btnLogout">Đăng xuất</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container py-4">
+        <div id="alertBox" class="alert d-none" role="alert"></div>
+
+        <!-- Man hinh Dang nhap -->
+        <div id="loginSection" class="login-card p-4 shadow-sm">
+            <h4 class="mb-3 text-center">Đăng nhập hệ thống</h4>
+            <form id="loginForm">
+                <div class="mb-3">
+                    <label for="loginEmail" class="form-label">Email</label>
+                    <input type="email" class="form-control" id="loginEmail" required placeholder="nhap.email@smallbiz.local">
+                </div>
+                <div class="mb-3">
+                    <label for="loginPassword" class="form-label">Mật khẩu</label>
+                    <input type="password" class="form-control" id="loginPassword" required placeholder="******">
+                </div>
+                <button type="submit" class="btn btn-primary w-100">Đăng nhập</button>
+            </form>
+            <hr class="my-3">
+            <div class="small text-muted">
+                <div><strong>Tài khoản mẫu:</strong></div>
+                <div>HR: <code>hr.demo@smallbiz.local</code> / <code>123456</code></div>
+                <div>Nhân viên: <code>bao.tq@smallbiz.local</code> / <code>123456</code></div>
+            </div>
+        </div>
+
+        <!-- Man hinh Chinh sau khi dang nhap -->
+        <div id="appSection" class="d-none">
+            <ul class="nav nav-tabs mb-3" id="mainTabs">
+                <li class="nav-item">
+                    <button class="nav-link active" data-tab="tabAttendance">Chấm công</button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-link" data-tab="tabLeaves">Nghỉ phép</button>
+                </li>
+                <li class="nav-item">
+                    <button class="nav-link" data-tab="tabPayslips">Phiếu lương PDF</button>
+                </li>
+                <li class="nav-item hr-only d-none">
+                    <button class="nav-link" data-tab="tabEmployees">Nhân viên (HR)</button>
+                </li>
+                <li class="nav-item hr-only d-none">
+                    <button class="nav-link" data-tab="tabPayroll">Tính lương (HR)</button>
+                </li>
+            </ul>
+
+            <!-- Tab Cham cong -->
+            <div id="tabAttendance" class="tab-pane-custom">
+                <div class="section-card">
+                    <h5 class="mb-3">Chấm công hàng ngày</h5>
+                    <div class="row g-2 align-items-end">
+                        <div class="col-md-3">
+                            <label class="form-label">Ghi chú check-in</label>
+                            <input type="text" id="attNote" class="form-control" placeholder="Làm việc tại văn phòng">
+                        </div>
+                        <div class="col-md-2">
+                            <button class="btn btn-success w-100" id="btnCheckin">Check-in</button>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Giờ làm</label>
+                            <input type="number" step="0.5" id="attWorkedHours" class="form-control" value="8">
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Giờ tăng ca (OT)</label>
+                            <input type="number" step="0.5" id="attOtHours" class="form-control" value="0">
+                        </div>
+                        <div class="col-md-3">
+                            <button class="btn btn-warning w-100" id="btnCheckout">Check-out</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="section-card">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h6 class="mb-0">Lịch sử chấm công</h6>
+                        <button class="btn btn-outline-secondary btn-sm" id="btnRefreshAttendance">Tải lại</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-sm mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Ngày</th>
+                                    <th class="hr-only d-none">Nhân viên</th>
+                                    <th>Trạng thái</th>
+                                    <th>Giờ làm</th>
+                                    <th>Tăng ca</th>
+                                    <th>Ghi chú</th>
+                                </tr>
+                            </thead>
+                            <tbody id="attendanceTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab Nghi phep -->
+            <div id="tabLeaves" class="tab-pane-custom d-none">
+                <div class="section-card">
+                    <h5 class="mb-3">Gửi đơn xin nghỉ phép</h5>
+                    <form id="leaveForm" class="row g-2 align-items-end">
+                        <div class="col-md-2">
+                            <label class="form-label">Loại nghỉ</label>
+                            <select id="leaveType" class="form-select">
+                                <option value="ANNUAL">Phép năm (ANNUAL)</option>
+                                <option value="SICK">Nghỉ ốm (SICK)</option>
+                                <option value="UNPAID">Không lương (UNPAID)</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Từ ngày</label>
+                            <input type="date" id="leaveStart" class="form-control" required>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Đến ngày</label>
+                            <input type="date" id="leaveEnd" class="form-control" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Lý do</label>
+                            <input type="text" id="leaveReason" class="form-control" placeholder="Nhập lý do nghỉ phép">
+                        </div>
+                        <div class="col-md-2">
+                            <button type="submit" class="btn btn-primary w-100">Gửi đơn</button>
+                        </div>
+                    </form>
+                </div>
+                <div class="section-card">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h6 class="mb-0">Danh sách đơn nghỉ phép</h6>
+                        <button class="btn btn-outline-secondary btn-sm" id="btnRefreshLeaves">Tải lại</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-sm mb-0">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th class="hr-only d-none">Nhân viên</th>
+                                    <th>Loại</th>
+                                    <th>Từ ngày</th>
+                                    <th>Đến ngày</th>
+                                    <th>Lý do</th>
+                                    <th>Trạng thái</th>
+                                    <th class="hr-only d-none">Duyệt (HR)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="leavesTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab Phieu luong PDF -->
+            <div id="tabPayslips" class="tab-pane-custom d-none">
+                <div class="section-card">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h5 class="mb-0">Danh sách phiếu lương</h5>
+                        <button class="btn btn-outline-secondary btn-sm" id="btnRefreshPayslips">Tải lại</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-sm mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Kỳ lương</th>
+                                    <th class="hr-only d-none">Nhân viên</th>
+                                    <th>Ngày công</th>
+                                    <th>OT (giờ)</th>
+                                    <th>Lương Gross</th>
+                                    <th>Bảo hiểm</th>
+                                    <th>Thuế TNCN</th>
+                                    <th>Thực nhận (Net)</th>
+                                    <th>Trạng thái</th>
+                                    <th>Phiếu PDF</th>
+                                </tr>
+                            </thead>
+                            <tbody id="payslipsTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab Nhan vien (HR) -->
+            <div id="tabEmployees" class="tab-pane-custom d-none hr-only">
+                <div class="section-card">
+                    <h5 class="mb-3">Thêm nhân viên mới (Mã hóa KMS MST &amp; STK)</h5>
+                    <form id="employeeForm" class="row g-2">
+                        <div class="col-md-2">
+                            <input type="text" id="empCode" class="form-control" placeholder="Mã NV (NV004)" required>
+                        </div>
+                        <div class="col-md-3">
+                            <input type="text" id="empName" class="form-control" placeholder="Họ và tên" required>
+                        </div>
+                        <div class="col-md-3">
+                            <input type="email" id="empEmail" class="form-control" placeholder="Email" required>
+                        </div>
+                        <div class="col-md-2">
+                            <input type="password" id="empPassword" class="form-control" placeholder="Mật khẩu" required>
+                        </div>
+                        <div class="col-md-2">
+                            <select id="empRole" class="form-select">
+                                <option value="EMPLOYEE">EMPLOYEE</option>
+                                <option value="HR">HR</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <select id="empDept" class="form-select"></select>
+                        </div>
+                        <div class="col-md-2">
+                            <input type="number" id="empSalary" class="form-control" placeholder="Lương cơ bản" required>
+                        </div>
+                        <div class="col-md-2">
+                            <input type="number" id="empDependents" class="form-control" value="0" min="0" placeholder="Người phụ thuộc">
+                        </div>
+                        <div class="col-md-2">
+                            <input type="text" id="empTaxCode" class="form-control" placeholder="Mã số thuế">
+                        </div>
+                        <div class="col-md-2">
+                            <input type="text" id="empBankAccount" class="form-control" placeholder="Số TK ngân hàng">
+                        </div>
+                        <div class="col-md-2">
+                            <input type="date" id="empJoinedDate" class="form-control" required>
+                        </div>
+                        <div class="col-12 mt-2">
+                            <button type="submit" class="btn btn-primary btn-sm">Thêm nhân viên</button>
+                        </div>
+                    </form>
+                </div>
+                <div class="section-card">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h6 class="mb-0">Danh sách nhân viên</h6>
+                        <button class="btn btn-outline-secondary btn-sm" id="btnRefreshEmployees">Tải lại</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-sm mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Mã NV</th>
+                                    <th>Họ tên</th>
+                                    <th>Email</th>
+                                    <th>Vai trò</th>
+                                    <th>Phòng ban</th>
+                                    <th>Lương cơ bản</th>
+                                    <th>MST (KMS)</th>
+                                    <th>STK (KMS)</th>
+                                    <th>Sửa lương</th>
+                                </tr>
+                            </thead>
+                            <tbody id="employeesTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab Tinh luong (HR) -->
+            <div id="tabPayroll" class="tab-pane-custom d-none hr-only">
+                <div class="section-card">
+                    <h5 class="mb-3">Cấu hình quy tắc tính lương</h5>
+                    <form id="ruleForm" class="row g-2 align-items-end">
+                        <input type="hidden" id="ruleId">
+                        <div class="col-md-2">
+                            <label class="form-label">Ngày công chuẩn</label>
+                            <input type="number" id="ruleStdDays" class="form-control" required>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Hệ số OT</label>
+                            <input type="number" step="0.1" id="ruleOtMult" class="form-control" required>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">BHXH (%)</label>
+                            <input type="number" step="0.001" id="ruleSi" class="form-control" required>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">BHYT (%)</label>
+                            <input type="number" step="0.001" id="ruleHi" class="form-control" required>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">BHTN (%)</label>
+                            <input type="number" step="0.001" id="ruleUi" class="form-control" required>
+                        </div>
+                        <div class="col-md-2">
+                            <button type="submit" class="btn btn-outline-primary w-100">Lưu quy tắc</button>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Giảm trừ bản thân</label>
+                            <input type="number" id="rulePersonalDed" class="form-control" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Giảm trừ người phụ thuộc</label>
+                            <input type="number" id="ruleDepDed" class="form-control" required>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="section-card">
+                    <h5 class="mb-3">Chạy bảng lương tháng</h5>
+                    <form id="runPayrollForm" class="row g-2 align-items-end">
+                        <div class="col-md-2">
+                            <label class="form-label">Tháng</label>
+                            <input type="number" id="runMonth" min="1" max="12" class="form-control" value="12" required>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Năm</label>
+                            <input type="number" id="runYear" min="2024" class="form-control" value="2026" required>
+                        </div>
+                        <div class="col-md-3">
+                            <button type="submit" class="btn btn-primary w-100">Tính lương nháp (DRAFT)</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="section-card">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h6 class="mb-0">Lịch sử đợt lương &amp; Chốt lương (Gọi Lambda PDF + SNS)</h6>
+                        <button class="btn btn-outline-secondary btn-sm" id="btnRefreshRuns">Tải lại</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-sm mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Run ID</th>
+                                    <th>Kỳ lương</th>
+                                    <th>Trạng thái</th>
+                                    <th>Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody id="runsTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
