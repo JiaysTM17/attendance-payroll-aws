@@ -1,0 +1,16 @@
+{
+  "payslip_id": 1,
+  "employee_code": "NV002",
+  "full_name": "Tran Quoc Bao",
+  "email": "bao.tq@smallbiz.local",
+  "pay_month": 12,
+  "pay_year": 2026,
+  "working_days": 22.0,
+  "overtime_hours": 1.5,
+  "gross_salary": 22187500.0,
+  "social_insurance": 2310000.0,
+  "personal_income_tax": 437750.0,
+  "net_salary": 19439750.0,
+  "s3_bucket": "206520655652-attendance-payroll-payslips-us-east-1",
+  "sns_topic_arn": "arn:aws:sns:us-east-1:206520655652:AttendancePayroll-notifications"
+}
