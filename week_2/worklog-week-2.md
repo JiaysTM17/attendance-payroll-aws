@@ -31,4 +31,11 @@
 | **Tổng cộng (Kiệt)** | **8.5 giờ** | Đạt định mức tối thiểu `>= 8 giờ/tuần` (sẽ bổ sung phiên kiểm thử end-to-end khi ghép Frontend/EB & Lambda của Vy). | - |
 
 ### 2.2. Tạ Thùy Phương Vy (`24110069`)
-- *(Chờ Vy cập nhật chi tiết phần Frontend, Elastic Beanstalk, Lambda PDF/S3/SNS và ảnh minh chứng tương ứng).*
+
+| Phiên / Ngày | Thời lượng | Đầu việc đã thực hiện | Kết quả / Minh chứng |
+| :--- | :---: | :--- | :--- |
+| Ngày 1 (14/12/2026) | 2.0 giờ | Rà soát nhận xét Tuần 1 của GVHD và toàn bộ yêu cầu Tuần 2; thống nhất giao ước `API_CONTRACT.md`, cấu trúc thư mục `week_2/webapp/`, `week_2/lambda/` và định dạng JSON payload gửi sang Lambda. | [`webapp/API_CONTRACT.md`](./webapp/API_CONTRACT.md) |
+| Ngày 2 (14/12/2026) | 2.5 giờ | Xây dựng giao diện Web (`templates/index.html`, `static/css/style.css`, `static/js/app.js`) với Bootstrap 5 hỗ trợ RBAC (`HR`/`EMPLOYEE`), chấm công, nghỉ phép, quản lý nhân viên (KMS), cấu hình quy tắc lương, chốt lương và tải phiếu lương PDF. | [`webapp/templates/index.html`](./webapp/templates/index.html), [`webapp/static/js/app.js`](./webapp/static/js/app.js) |
+| Ngày 3 (15/12/2026) | 2.5 giờ | Lập trình hàm AWS Lambda (`lambda_function.py`) dùng `fpdf` kết xuất phiếu lương PDF, lưu lên S3 (SSE-KMS) và gửi thông báo qua SNS; viết kịch bản đóng gói `build_package.ps1`, payload mẫu `test_event.json` và unit test `test_lambda.py`. | [`lambda/lambda_function.py`](./lambda/lambda_function.py), [`lambda/test_lambda.py`](./lambda/test_lambda.py) |
+| Ngày 4 (15/12/2026) | 1.5 giờ | Bổ sung cấu hình Elastic Beanstalk (`Procfile`, `.ebextensions/01_python.config`, `week_2/eb/README.md`, `eb-env-vars.example.json`), kiểm thử ghép Frontend với Flask `app.py`, tổng hợp báo cáo `week_2/README.md` và cập nhật `worklog-week-2.md`. | [`eb/README.md`](./eb/README.md), [`week_2/README.md`](./README.md) |
+| **Tổng cộng (Vy)** | **8.5 giờ** | Đạt định mức tối thiểu `>= 8 giờ/tuần` (sẽ bổ sung phiên deploy trực tiếp lên Elastic Beanstalk, Lambda Console, xác nhận SNS email và chụp ảnh kiểm thử end-to-end). | - |
