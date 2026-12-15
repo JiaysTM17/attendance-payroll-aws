@@ -1,0 +1,14 @@
+{
+  "FLASK_SECRET_KEY": "<change-me-in-eb-console>",
+  "AWS_REGION": "us-east-1",
+  "USE_SQLITE": "0",
+  "DB_HOST": "attendance-payroll-db.ciktmgz5afwt.us-east-1.rds.amazonaws.com",
+  "DB_PORT": "5432",
+  "DB_NAME": "attendance_payroll",
+  "DB_USER": "postgres",
+  "DB_PASSWORD": "<rds-password-in-eb-console>",
+  "S3_PAYSLIP_BUCKET": "206520655652-attendance-payroll-payslips-us-east-1",
+  "KMS_KEY_ARN": "arn:aws:kms:us-east-1:206520655652:key/771d837f-7111-48a6-9711-552fc9f2c28d",
+  "SNS_TOPIC_ARN": "arn:aws:sns:us-east-1:206520655652:AttendancePayroll-notifications",
+  "LAMBDA_FUNCTION_NAME": "attendance-payroll-pdf-generator"
+}
