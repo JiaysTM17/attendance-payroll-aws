@@ -27,7 +27,8 @@
 | :--- | :---: | :--- | :--- |
 | Ngày 1 (14/12/2026) | 2.5 giờ | Rà soát nhận xét Tuần 1 của GVHD và toàn bộ yêu cầu Tuần 2; viết kịch bản `create-rds.ps1`, `stop-rds.ps1` cho Amazon RDS PostgreSQL (`db.t3.micro`, KMS Encryption, Private Subnets) và tài liệu `rds/README.md`. | [`rds/create-rds.ps1`](./rds/create-rds.ps1), [`rds/stop-rds.ps1`](./rds/stop-rds.ps1) |
 | Ngày 2 (15/12/2026) | 4.5 giờ | Xây dựng lớp kết nối CSDL (`services/db.py`) tự động khởi tạo 7 bảng + dữ liệu mẫu khi chạy trên RDS; viết dịch vụ mã hóa KMS (`kms_service.py`), logic tính thuế TNCN 7 bậc & lương (`payroll_service.py`), tích hợp Lambda/S3 (`aws_integrations.py`), toàn bộ Flask REST API (`app.py`), `API_CONTRACT.md` và chạy pass 5/5 test case trong `test_backend.py`. | [`webapp/app.py`](./webapp/app.py), [`webapp/tests/test_backend.py`](./webapp/tests/test_backend.py) |
-| Tiếp theo (khi Start Lab) | - | Chạy `create-rds.ps1` tạo RDS thật trên AWS Learner Lab (`206520655652`), kiểm thử trên URL Elastic Beanstalk sau khi ghép Frontend của Vy và chụp ảnh minh chứng lưu vào `week_2/evidence/`. | *(Chờ chạy AWS Learner Lab)* |
+| Ngày 3 (15/12/2026) | 1.5 giờ | Chạy `create-rds.ps1` khởi tạo thật Amazon RDS PostgreSQL `attendance-payroll-db` trên AWS Learner Lab (`206520655652`, Endpoint `attendance-payroll-db.ciktmgz5afwt.us-east-1.rds.amazonaws.com:5432`), chụp 4 ảnh minh chứng trên AWS Console (`us-east-1`) lưu vào `week_2/evidence/` và chạy `stop-rds.ps1` tạm dừng DB sau phiên làm việc để tiết kiệm chi phí. | [`week_2/evidence/`](./evidence/README.md) |
+| **Tổng cộng (Kiệt)** | **8.5 giờ** | Đạt định mức tối thiểu `>= 8 giờ/tuần` (sẽ bổ sung phiên kiểm thử end-to-end khi ghép Frontend/EB & Lambda của Vy). | - |
 
 ### 2.2. Tạ Thùy Phương Vy (`24110069`)
 - *(Chờ Vy cập nhật chi tiết phần Frontend, Elastic Beanstalk, Lambda PDF/S3/SNS và ảnh minh chứng tương ứng).*
