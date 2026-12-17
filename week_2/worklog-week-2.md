@@ -15,7 +15,7 @@
 | Nhóm công việc | Người phụ trách | Nội dung thực hiện | Sản phẩm đối chiếu |
 | :--- | :--- | :--- | :--- |
 | **Amazon RDS PostgreSQL & Backend API** | Trương Gia Kiệt (`24110032`) | Viết script khởi tạo/tạm dừng Amazon RDS (`db.t3.micro`, KMS, Private Subnets); xây dựng Flask Backend API (RBAC, nhân viên + KMS, chấm công, nghỉ phép, tính lương cấu hình theo `payroll_rules`, gọi Lambda & Pre-signed URL); viết bộ kiểm thử `unittest` và `API_CONTRACT.md`. | [`week_2/rds/`](./rds/), [`week_2/webapp/`](./webapp/) |
-| **Frontend Web, Elastic Beanstalk & AWS Lambda** | Tạ Thùy Phương Vy (`24110069`) | Xây dựng giao diện Web (HTML/CSS/JS); tạo và deploy môi trường AWS Elastic Beanstalk (`Single instance`, `LabRole`/`LabInstanceProfile`); viết hàm AWS Lambda xuất phiếu lương PDF lưu S3 + gửi SNS (`Confirmed`); tổng hợp `week_2/README.md`. | *(Đang cập nhật khi Vy hoàn thiện)* |
+| **Frontend Web, Elastic Beanstalk & AWS Lambda** | Tạ Thùy Phương Vy (`24110069`) | Xây dựng giao diện Web (HTML/CSS/JS); chuẩn bị cấu hình AWS Elastic Beanstalk (`Single instance`, `LabRole`/`LabInstanceProfile`, `Procfile`, `.ebextensions`); viết hàm AWS Lambda xuất phiếu lương PDF (`fpdf`) lưu S3 (SSE-KMS) + gửi SNS; tổng hợp `week_2/README.md`. | [`week_2/webapp/templates/`](./webapp/templates/), [`week_2/lambda/`](./lambda/), [`week_2/eb/`](./eb/), [`week_2/README.md`](./README.md) |
 
 ---
 
@@ -32,4 +32,12 @@
 | **Tổng cộng (Kiệt)** | **10.0 giờ** | Đạt định mức tối thiểu `>= 8 giờ/tuần` và hoàn tất toàn bộ phần việc + kiểm thử ghép hệ thống Tuần 2. | - |
 
 ### 2.2. Tạ Thùy Phương Vy (`24110069`)
-- *(Chờ Vy cập nhật chi tiết phần Frontend, Elastic Beanstalk, Lambda PDF/S3/SNS và ảnh minh chứng tương ứng).*
+
+| Phiên / Ngày | Thời lượng | Đầu việc đã thực hiện | Kết quả / Minh chứng |
+| :--- | :---: | :--- | :--- |
+| Ngày 1 (14/12/2026) | 2.0 giờ | Rà soát nhận xét Tuần 1 của GVHD và toàn bộ yêu cầu Tuần 2; thống nhất giao ước `API_CONTRACT.md`, cấu trúc thư mục `week_2/webapp/`, `week_2/lambda/` và định dạng JSON payload gửi sang Lambda. | [`webapp/API_CONTRACT.md`](./webapp/API_CONTRACT.md) |
+| Ngày 2 (14/12/2026) | 2.5 giờ | Xây dựng giao diện Web (`templates/index.html`, `static/css/style.css`, `static/js/app.js`) với Bootstrap 5 hỗ trợ RBAC (`HR`/`EMPLOYEE`), chấm công, nghỉ phép, quản lý nhân viên (KMS), cấu hình quy tắc lương, chốt lương và tải phiếu lương PDF. | [`webapp/templates/index.html`](./webapp/templates/index.html), [`webapp/static/js/app.js`](./webapp/static/js/app.js) |
+| Ngày 3 (15/12/2026) | 2.5 giờ | Lập trình hàm AWS Lambda (`lambda_function.py`) dùng `fpdf` kết xuất phiếu lương PDF, lưu lên S3 (SSE-KMS) và gửi thông báo qua SNS; viết kịch bản đóng gói `build_package.ps1`, payload mẫu `test_event.json` và unit test `test_lambda.py`. | [`lambda/lambda_function.py`](./lambda/lambda_function.py), [`lambda/test_lambda.py`](./lambda/test_lambda.py) |
+| Ngày 4 (15/12/2026) | 1.5 giờ | Bổ sung cấu hình Elastic Beanstalk (`Procfile`, `.ebextensions/01_python.config`, `week_2/eb/README.md`, `eb-env-vars.example.json`), kiểm thử ghép Frontend với Flask `app.py`, tổng hợp báo cáo `week_2/README.md` và cập nhật `worklog-week-2.md`. | [`eb/README.md`](./eb/README.md), [`week_2/README.md`](./README.md) |
+| Ngày 5 (17/12/2026) | 1.5 giờ | Triển khai thực tế Lambda `attendance-payroll-pdf-generator` (`LabRole`), chạy Test Event tạo `NV002.pdf` trên S3 (`SSE-KMS`); bật lại RDS, tạo môi trường Elastic Beanstalk `attendance-payroll-env` (`Single instance`, `LabRole`/`LabInstanceProfile`, `Health: Green`, `v2` sửa SigV4 Pre-signed URL), kiểm thử end-to-end HR/Employee, chụp ảnh minh chứng vào `week_2/evidence/` và Stop RDS cuối buổi. | [`week_2/evidence/`](./evidence/README.md) |
+| **Tổng cộng (Vy)** | **10.0 giờ** | Đạt định mức tối thiểu `>= 8 giờ/tuần`; đã hoàn tất kiểm thử full luồng từ Web App -> RDS -> Lambda -> S3 (`SSE-KMS`) -> SNS Email thật (`Confirmed`). | - |
