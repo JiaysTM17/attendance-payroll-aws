@@ -32,7 +32,12 @@ def generate_payslip_presigned_url(bucket, key, expires_in=300):
         return f"/local-mock-download/{key}"
 
     import boto3
-    client = boto3.client("s3", region_name=Config.AWS_REGION)
+    from botocore.config import Config as BotoConfig
+    client = boto3.client(
+        "s3",
+        region_name=Config.AWS_REGION,
+        config=BotoConfig(signature_version="s3v4"),
+    )
     return client.generate_presigned_url(
         "get_object",
         Params={"Bucket": bucket, "Key": key},
