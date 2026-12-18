@@ -1,6 +1,6 @@
 # Minh chứng triển khai Tuần 2 - Phần của Trương Gia Kiệt (`24110032`)
 
-Thư mục lưu ảnh chụp thực tế trên **AWS Management Console (`Account ID: 206520655652`, Region `us-east-1`)** và kết quả kiểm thử dữ liệu RDS / API end-to-end khi ghép cùng Elastic Beanstalk của Vy.
+Thư mục lưu toàn bộ **20 ảnh chụp minh chứng thực tế** trên AWS Management Console, Gmail và Web Application chạy thật trên Elastic Beanstalk (tài khoản AWS Academy Learner Lab dùng chung của nhóm: `206520655652`).
 
 | Tệp ảnh | Mô tả minh chứng |
 | :--- | :--- |
@@ -26,3 +26,7 @@ Thư mục lưu ảnh chụp thực tế trên **AWS Management Console (`Accoun
 | [`sns_email_received.jpg`](./sns_email_received.jpg) | Email thông báo thật `[AttendancePayroll] Phieu luong 12/2026 - NV002` gửi từ SNS Topic `AttendancePayroll-notifications` (`206520655652`) tới hộp thư sinh viên sau khi `Confirmed`. |
 | [`eb_health_v2.png`](./eb_health_v2.png) | Môi trường Elastic Beanstalk `attendance-payroll-env` (`e-gmi5titdy7`, `Python 3.12 AL2023`, `Running version: v2`, `Health: Green`). |
 | [`webapp_login.png`](./webapp_login.png) | Giao diện đăng nhập Web App chạy thật trên URL Elastic Beanstalk. |
+| [`webapp_hr_employees_kms.png`](./webapp_hr_employees_kms.png) | Giao diện HR quản lý nhân viên trên Web App (hiển thị MST/STK giải mã qua KMS). |
+| [`webapp_hr_payroll_finalized.png`](./webapp_hr_payroll_finalized.png) | Giao diện HR cấu hình quy tắc lương và chốt bảng lương `12/2026` (`FINALIZED`). |
+| [`webapp_employee_attendance.png`](./webapp_employee_attendance.png) | Giao diện Employee thực hiện chấm công Check-in và xem lịch sử chấm công. |
+| [`webapp_employee_payslip_table.png`](./webapp_employee_payslip_table.png) | Giao diện Employee xem danh sách phiếu lương và bấm nút `Tải PDF`. |
