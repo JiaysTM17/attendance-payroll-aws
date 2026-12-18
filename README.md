@@ -16,7 +16,7 @@ Mỗi tuần có thư mục riêng ở cấp repository để giảng viên theo
 | :--- | :--- | :---: |
 | [`docs/data-schema.md`](docs/data-schema.md) | Mô tả lược đồ dữ liệu dùng chung (7 bảng PostgreSQL trên Amazon RDS) và quy tắc tính lương cấu hình được. | Hoàn thành |
 | [`week_1/`](week_1/) | **Tuần 1:** Nghiên cứu dịch vụ AWS, thiết kế kiến trúc/VPC/ERD, triển khai hạ tầng nền (CloudFormation, VPC, S3 SSE-KMS, KMS, SNS, `LabRole`), gắn Tags, kèm worklog và 09 ảnh minh chứng AWS Console. | Hoàn thành |
-| [`week_2/`](week_2/) | **Tuần 2:** Triển khai Amazon RDS PostgreSQL, phát triển Web App trên Elastic Beanstalk (RBAC HR/Employee) và AWS Lambda tạo phiếu lương PDF lưu S3 (`SSE-KMS`) + thông báo SNS (`Confirmed`), kèm worklog và 16 ảnh minh chứng. | Hoàn thành |
+| [`week_2/`](week_2/) | **Tuần 2:** Triển khai Amazon RDS PostgreSQL, phát triển Web App trên Elastic Beanstalk (RBAC HR/Employee) và AWS Lambda tạo phiếu lương PDF lưu S3 (`SSE-KMS`) + thông báo SNS (`Confirmed`), kèm worklog và 20 ảnh minh chứng. | Hoàn thành |
 | [`week_3/`](week_3/) | **Tuần 3:** Tích hợp hoàn chỉnh, rà soát bảo mật (KMS), giám sát (CloudWatch Logs/Alarms/Dashboard) và tự động hóa/IaC. | Kế hoạch ([`0-plan.md`](week_3/0-plan.md)) |
 
 ## Lộ trình thực hiện 4 tuần (Phase 1)
