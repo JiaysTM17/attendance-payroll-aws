@@ -20,7 +20,6 @@
   - Elastic Beanstalk config & hướng dẫn: [`webapp/Procfile`](./webapp/Procfile), [`webapp/.ebextensions/01_python.config`](./webapp/.ebextensions/01_python.config), [`eb/README.md`](./eb/README.md)
 - **Mã nguồn AWS Lambda (Xuất PDF + S3 SSE-KMS + SNS):** [`lambda/lambda_function.py`](./lambda/lambda_function.py), [`lambda/build_package.ps1`](./lambda/build_package.ps1), [`lambda/test_event.json`](./lambda/test_event.json), [`lambda/test_lambda.py`](./lambda/test_lambda.py)
 - **Minh chứng AWS Console:** [`evidence/README.md`](./evidence/README.md)
-- **Nhật ký công việc Tuần 2 (Vy 8.5 giờ, Kiệt 8.5 giờ):** [`worklog-week-2.md`](./worklog-week-2.md)
 - **Nhật ký công việc Tuần 2 (Vy 10.0 giờ, Kiệt 10.0 giờ):** [`worklog-week-2.md`](./worklog-week-2.md)
 - **Kế hoạch Tuần 3:** [`week_3/0-plan.md`](../week_3/0-plan.md)
 ---
@@ -45,6 +44,3 @@
 - Unit test Lambda (`test_lambda.py`) đạt **2/2 tests pass**.
 ---
 
-## 3. Bước tiếp theo (Deploy tích hợp trên AWS Console)
-- Đóng gói `payslip_lambda.zip` bằng `lambda/build_package.ps1`, tạo hàm `attendance-payroll-pdf-generator` trên AWS Lambda (`LabRole`, ngoài VPC) và xác nhận Email Subscription (`Confirmed`) trên SNS Topic `AttendancePayroll-notifications`.
-- Tạo môi trường Elastic Beanstalk (`Single instance`, `LabRole`/`LabInstanceProfile`, Public Subnets, `WebAppSecurityGroup`), cấu hình biến môi trường trỏ tới RDS Endpoint, bật lại RDS và chụp ảnh minh chứng kiểm thử end-to-end lưu vào `week_2/evidence/`.
