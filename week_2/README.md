@@ -1,6 +1,6 @@
 # Tuần 2 — Triển khai các tính năng cốt lõi trên AWS và kiểm thử thành phần
 
-**Thời gian thực hiện:** 14/12/2026 - 15/12/2026  
+**Thời gian thực hiện:** 14/12/2026 - 17/12/2026  
 **Thành viên nhóm:**
 1. **Tạ Thùy Phương Vy** - MSSV: `24110069` (Trưởng nhóm)
 2. **Trương Gia Kiệt** - MSSV: `24110032` (Thành viên)
