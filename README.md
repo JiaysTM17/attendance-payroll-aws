@@ -5,7 +5,7 @@
 - **Thành viên nhóm:**
   1. **Tạ Thùy Phương Vy** - MSSV: `24110069` (Trưởng nhóm)
   2. **Trương Gia Kiệt** - MSSV: `24110032` (Thành viên)
-- **Môi trường triển khai:** AWS Academy Learner Lab - Region `us-east-1` (`LabRole` / `LabInstanceProfile`)
+- **Môi trường triển khai:** AWS Academy Learner Lab - Region `us-east-1` (`Account ID: 206520655652`, `LabRole` / `LabInstanceProfile`)
 - **Thẻ quản lý tài nguyên (Tags):** `Project: AttendancePayroll` | `Owner: 24110069_24110032`
 
 Mỗi tuần có thư mục riêng ở cấp repository để giảng viên theo dõi báo cáo tiến độ, mã nguồn, hạ tầng IaC, worklog và ảnh minh chứng thực tế trên AWS Console.
