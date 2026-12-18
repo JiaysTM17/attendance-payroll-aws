@@ -1,6 +1,8 @@
-# Minh chứng triển khai Tuần 2 - Phần của Trương Gia Kiệt (`24110032`)
+# Minh chứng triển khai Tuần 2 (`us-east-1`, Account ID: `2065-2065-5652`)
 
 Thư mục lưu toàn bộ **20 ảnh chụp minh chứng thực tế** trên AWS Management Console, Gmail và Web Application chạy thật trên Elastic Beanstalk (tài khoản AWS Academy Learner Lab dùng chung của nhóm: `206520655652`).
+
+## 1. Minh chứng Amazon RDS & Kiểm thử End-to-End (Trương Gia Kiệt - `24110032`)
 
 | Tệp ảnh | Mô tả minh chứng |
 | :--- | :--- |
