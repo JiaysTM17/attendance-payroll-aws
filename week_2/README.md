@@ -21,7 +21,7 @@
 - **Mã nguồn AWS Lambda (Xuất PDF + S3 SSE-KMS + SNS):** [`lambda/lambda_function.py`](./lambda/lambda_function.py), [`lambda/build_package.ps1`](./lambda/build_package.ps1), [`lambda/test_event.json`](./lambda/test_event.json), [`lambda/test_lambda.py`](./lambda/test_lambda.py)
 - **Minh chứng AWS Console:** [`evidence/README.md`](./evidence/README.md)
 - **Nhật ký công việc Tuần 2 (Vy 8.5 giờ, Kiệt 8.5 giờ):** [`worklog-week-2.md`](./worklog-week-2.md)
-
+- **Nhật ký công việc Tuần 2 (Vy 10.0 giờ, Kiệt 10.0 giờ):** [`worklog-week-2.md`](./worklog-week-2.md)
 ---
 
 ## 2. Kết quả triển khai và kiểm thử thành phần
