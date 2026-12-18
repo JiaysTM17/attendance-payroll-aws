@@ -5,7 +5,7 @@
 1. **Tạ Thùy Phương Vy** - MSSV: `24110069` (Trưởng nhóm)
 2. **Trương Gia Kiệt** - MSSV: `24110032` (Thành viên)
 
-**Môi trường triển khai:** AWS Academy Learner Lab (`Account ID: 206520655652`)  
+**Môi trường triển khai:** AWS Academy Learner Lab (`Account ID: 206520655652`, tài khoản dùng chung của nhóm: `voclabs/user5723536=24110032@student.hcmute.edu.vn`)  
 **Region:** `us-east-1` (N. Virginia)  
 **Tags:** `Project: AttendancePayroll` | `Owner: 24110069_24110032`
 
@@ -22,6 +22,7 @@
 - **Minh chứng AWS Console:** [`evidence/README.md`](./evidence/README.md)
 - **Nhật ký công việc Tuần 2 (Vy 8.5 giờ, Kiệt 8.5 giờ):** [`worklog-week-2.md`](./worklog-week-2.md)
 - **Nhật ký công việc Tuần 2 (Vy 10.0 giờ, Kiệt 10.0 giờ):** [`worklog-week-2.md`](./worklog-week-2.md)
+- **Kế hoạch Tuần 3:** [`week_3/0-plan.md`](../week_3/0-plan.md)
 ---
 
 ## 2. Kết quả triển khai và kiểm thử thành phần
@@ -32,13 +33,16 @@
 - Đã chụp đầy đủ 4 ảnh minh chứng trên AWS Console (`rds_databases_list.png`, `rds_connectivity_security.png`, `rds_configuration_kms.png`, `rds_tags.png`) và chạy `stop-rds.ps1` tạm dừng DB sau phiên làm việc để tiết kiệm credit Learner Lab.
 
 ### 2.2. Web Application (Flask Backend + Frontend UI)
-- Backend API đáp ứng đầy đủ phân quyền **RBAC (`HR` / `EMPLOYEE`)**, quản lý nhân viên kèm mã hóa KMS cho MST/STK, chấm công check-in/check-out, gửi & duyệt đơn nghỉ phép, cấu hình `payroll_rules`, tính lương Gross/BHXH/Thuế TNCN 7 bậc/Net, gọi Lambda xuất PDF và cấp **S3 Pre-signed URL**.
-- Kiểm thử đơn vị Backend (`test_backend.py`) đạt **6/6 tests pass**, đồng thời đã kiểm thử ghép Frontend (`/` trả HTML `200 OK`, `/static/css/style.css`, `/static/js/app.js`, `/health`).
+- Đã triển khai bản gộp (Backend Flask + Frontend Bootstrap/JS) lên Elastic Beanstalk (`e-gmi5titdy7`, `Python 3.12 AL2023`, `Single instance`, `LabRole` / `LabInstanceProfile`, Public Subnets `subnet-0666235711ceacca3` & `subnet-0227c751ddc074cfd`, Security Group `sg-0192b6f931bea44dd`), đạt trạng thái **`Health: Green`** (`Running version: v2`).
+- **Domain URL:** `http://attendance-payroll-env.eba-2rcvnnje.us-east-1.elasticbeanstalk.com/`
+- Đã kiểm thử thực tế end-to-end trên URL Elastic Beanstalk: tự động khởi tạo 7 bảng + dữ liệu mẫu trên RDS thật, đăng nhập RBAC (`HR` / `EMPLOYEE`), hiển thị nhân viên giải mã KMS (`MST`/`STK`), chấm công Check-in, chạy và chốt bảng lương `12/2026` (`FINALIZED`), và tải phiếu lương PDF qua Pre-signed URL chuẩn **SigV4** (`signature_version="s3v4"`).
+- Unit test Backend (`test_backend.py`) đạt **6/6 tests pass**.
 
 ### 2.3. AWS Lambda (PDF + S3 + SNS)
-- Hàm `lambda_function.py` sử dụng `fpdf` để tạo phiếu lương PDF chuẩn định dạng, gọi `s3.put_object` với `ServerSideEncryption="aws:kms"` và gọi `sns.publish` gửi thông báo.
-- Kiểm thử đơn vị (`test_lambda.py`) xác nhận sinh tệp PDF hợp lệ và gọi đúng API S3/SNS.
-
+- Đã tạo và triển khai hàm `attendance-payroll-pdf-generator` (`Python 3.12`, `LabRole`, ngoài VPC, `256 MB`, Timeout `30s`) kèm gói `fpdf==1.7.2`.
+- Chạy Test Event (`testPayslip`) thành công (`Execution result: succeeded`), xuất tệp `payslips/2026-12/NV002.pdf` lên S3 Bucket `206520655652-attendance-payroll-payslips-us-east-1` với mã hóa **`SSE-KMS`**.
+- Đã tạo Email Subscription (`24110032@student.hcmute.edu.vn`) trên SNS Topic `AttendancePayroll-notifications`, xác nhận trạng thái **`Confirmed`** và nhận thành công email thông báo phiếu lương thật (`[AttendancePayroll] Phieu luong 12/2026 - NV002`).
+- Unit test Lambda (`test_lambda.py`) đạt **2/2 tests pass**.
 ---
 
 ## 3. Bước tiếp theo (Deploy tích hợp trên AWS Console)
