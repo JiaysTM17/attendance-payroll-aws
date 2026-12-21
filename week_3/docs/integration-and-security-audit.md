@@ -1,4 +1,4 @@
-# Báo cáo Kiểm thử Tích hợp & Rà soát Bảo mật (Tuần 3 - Ngày 1)
+# Báo cáo Kiểm thử Tích hợp & Rà soát Bảo mật (Tuần 3)
 
 **Người thực hiện:** Trương Gia Kiệt (`24110032`)  
 **Môi trường đối chiếu:** AWS Academy Learner Lab (`Account ID: 206520655652`, Region `us-east-1`)  
@@ -30,7 +30,7 @@
 2. **Kiểm thử đầy đủ các luồng nghiệp vụ & phân quyền RBAC:**
    - **Nhân viên (`bao.tq@smallbiz.local`):** Check-in -> Check-out (`worked_hours=8.0`, `overtime_hours=1.5`) -> Gửi đơn nghỉ phép (`ANNUAL`, `2026-12-24` đến `2026-12-25`). Xác nhận tài khoản `EMPLOYEE` bị chặn `403 Forbidden` khi gọi `GET /api/employees` hoặc `PUT /api/leaves/<id>/decision`.
    - **HR (`hr.demo@smallbiz.local`):** Duyệt đơn nghỉ phép (`APPROVED`), thêm nhân viên `NV003` (KMS), cập nhật `payroll_rules`, chạy & chốt bảng lương `12/2026` (`FINALIZED`).
-   - Kết quả chạy kiểm thử tự động: **`ALL DAY 1 E2E + RBAC + KMS CIPHERTEXT CHECKS PASSED!`** (cùng bộ unit test Backend `6/6 pass`).
+   - Kết quả chạy kiểm thử tự động: **`ALL E2E + RBAC + KMS CIPHERTEXT CHECKS PASSED!`** (cùng bộ unit test Backend `6/6 pass`).
 3. **Kiểm thử trực tiếp trên URL Elastic Beanstalk thật sau khi Rebuild environment:**
    - Sau khi thực hiện **Actions -> Rebuild environment** trên `attendance-payroll-env` (`e-gmi5titdy7`), đường dẫn `http://attendance-payroll-env.eba-2rcvnnje.us-east-1.elasticbeanstalk.com/health` trả **`200 OK`** (`{"service":"attendance-payroll-webapp","status":"ok"}`).
    - Đã thực hiện chạy thật toàn bộ các luồng trên URL Elastic Beanstalk nối với RDS `attendance-payroll-db`: `bao.tq` Check-in -> Check-out (`8.0 giờ`, `1.5 giờ OT`) -> gửi đơn nghỉ phép `ANNUAL` (`2026-12-24` đến `2026-12-25`); `hr.demo` duyệt đơn nghỉ phép (`APPROVED`), thêm mới nhân viên `NV003` (`Le Thi Hoa`) mã hóa & giải mã KMS thật trên AWS (`8034567890` / `19039998887771`) và lưu quy tắc tính lương.
@@ -38,6 +38,6 @@
 
 ---
 
-## 3. Quản lý chi phí cuối buổi
-- Đã thực hiện **Stop temporarily** cho `attendance-payroll-db` ngay sau khi hoàn tất kiểm tra bảo mật trên AWS Console (`Status: Stopping`).
-- Minh chứng: [`rds_stopped_day1.png`](../evidence/rds_stopped_day1.png)
+## 3. Quản lý chi phí cuối phiên
+- Đã thực hiện **Stop temporarily** cho `attendance-payroll-db` ngay sau khi hoàn tất kiểm thử tích hợp & rà soát bảo mật trên AWS Console (`Status: Stopping` -> `Stopped temporarily`).
+- Minh chứng: [`rds_stopped_audit.png`](../evidence/rds_stopped_audit.png)

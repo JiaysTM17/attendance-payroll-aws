@@ -1,6 +1,8 @@
-# Minh chứng Tuần 3 - Ngày 1 (Trương Gia Kiệt - `24110032`)
+# Minh chứng triển khai Tuần 3 (`us-east-1`, Account ID: `2065-2065-5652`)
 
-Thư mục lưu **5 ảnh chụp thực tế duy nhất** (không trùng tên/trùng nội dung) trên **AWS Management Console (`Account ID: 2065-2065-5652`, Region `us-east-1`)** và giao diện Web App chạy thật trên Elastic Beanstalk.
+Thư mục lưu bộ ảnh chụp minh chứng thực tế duy nhất (không trùng tên, không trùng nội dung) trên **AWS Management Console (`Account ID: 2065-2065-5652`, Region `us-east-1`)** và giao diện Web Application chạy thật trên Elastic Beanstalk.
+
+## 1. Minh chứng Kiểm thử Tích hợp & Rà soát Bảo mật (Trương Gia Kiệt - `24110032`)
 
 | Tệp ảnh | Mô tả minh chứng |
 | :--- | :--- |
@@ -8,4 +10,4 @@ Thư mục lưu **5 ảnh chụp thực tế duy nhất** (không trùng tên/tr
 | [`rds_sg_inbound_5432.png`](./rds_sg_inbound_5432.png) | Inbound rules của `RDSSecurityGroup` (`sg-05b3d92371ca46cf8`) xác nhận chỉ mở `PostgreSQL (TCP 5432)` từ `sg-0192b6f931bea44dd`. |
 | [`e2e_hr_add_employee_kms.png`](./e2e_hr_add_employee_kms.png) | Thêm mới nhân viên `NV003` (`Le Thi Hoa`) trực tiếp trên URL Elastic Beanstalk kết nối RDS thật, hiển thị MST & STK giải mã qua AWS KMS. |
 | [`e2e_leave_approved.png`](./e2e_leave_approved.png) | Kiểm thử thật luồng gửi đơn nghỉ phép `ANNUAL` của `NV002` và HR duyệt trạng thái `APPROVED` trên URL Elastic Beanstalk. |
-| [`rds_stopped_day1.png`](./rds_stopped_day1.png) | Trạng thái **Stop temporarily** (`Stopping`) của `attendance-payroll-db` cuối buổi Ngày 1 để bảo toàn ngân sách Learner Lab. |
+| [`rds_stopped_audit.png`](./rds_stopped_audit.png) | Trạng thái **Stop temporarily** (`Stopping`) của `attendance-payroll-db` cuối phiên làm việc để bảo toàn ngân sách Learner Lab. |
