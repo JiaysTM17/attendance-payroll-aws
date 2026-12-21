@@ -11,3 +11,11 @@ Thư mục lưu bộ ảnh chụp minh chứng thực tế duy nhất (không tr
 | [`e2e_hr_add_employee_kms.png`](./e2e_hr_add_employee_kms.png) | Thêm mới nhân viên `NV003` (`Le Thi Hoa`) trực tiếp trên URL Elastic Beanstalk kết nối RDS thật, hiển thị MST & STK giải mã qua AWS KMS. |
 | [`e2e_leave_approved.png`](./e2e_leave_approved.png) | Kiểm thử thật luồng gửi đơn nghỉ phép `ANNUAL` của `NV002` và HR duyệt trạng thái `APPROVED` trên URL Elastic Beanstalk. |
 | [`rds_stopped_audit.png`](./rds_stopped_audit.png) | Trạng thái **Stop temporarily** (`Stopping`) của `attendance-payroll-db` cuối phiên làm việc để bảo toàn ngân sách Learner Lab. |
+
+## 2. Minh chứng Giám sát Amazon CloudWatch (Tạ Thùy Phương Vy - `24110069`)
+
+| Tệp ảnh | Mô tả minh chứng |
+| :--- | :--- |
+| [`cloudwatch_logs_lambda.png`](./cloudwatch_logs_lambda.png) | CloudWatch Logs Log Group `/aws/lambda/attendance-payroll-pdf-generator` (stream `2026/12/17/[$LATEST]955faa58013d44c1b0d1cc8...`) hiển thị log thực thi Lambda xuất phiếu lương PDF (`INIT_START`, `START/END/REPORT RequestId`). |
+| [`eb_log_streaming_enabled.png`](./eb_log_streaming_enabled.png) | Cấu hình **Logging** trên Elastic Beanstalk `attendance-payroll-env` xác nhận `Instance log streaming: Enabled` về `/aws/elasticbeanstalk/attendance-payroll-env` (`Retention: 7 days`, `Lifecycle: Delete logs upon termination`). |
+| [`cloudwatch_logs_eb.png`](./cloudwatch_logs_eb.png) | Log stream `i-0b080022b7e01c3a5` trong Log Group `/aws/elasticbeanstalk/attendance-payroll-env/var/log/web.stdout.log` hiển thị chi tiết log `gunicorn 23.0.0` / Flask đổ về CloudWatch Logs. |
