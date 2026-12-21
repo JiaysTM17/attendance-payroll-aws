@@ -27,3 +27,10 @@
 | :--- | :---: | :--- | :--- |
 | `21/12/2026` | 2.5 giờ | Khởi động lại RDS `attendance-payroll-db`, kiểm tra cấu hình `Block all public access: On` trên S3 và Inbound rules của `RDSSecurityGroup` (`sg-05b3d92371ca46cf8` chỉ nhận TCP `5432` từ `sg-0192b6f931bea44dd`); rà soát toàn bộ repo GitHub không để lộ khóa bí mật; Rebuild lại Elastic Beanstalk (`200 OK /health`) và kiểm thử trực tiếp trên URL EB + RDS các luồng Check-out OT `1.5`, gửi và duyệt đơn nghỉ phép (`APPROVED`), thêm nhân viên `NV003` mã hóa/giải mã KMS thật, lưu `payroll_rules`, kiểm tra RBAC `403` và bản mã trong DB; Stop RDS cuối buổi; viết báo cáo `integration-and-security-audit.md` và chụp 5 ảnh minh chứng duy nhất. | [`docs/integration-and-security-audit.md`](./docs/integration-and-security-audit.md), [`evidence/README.md`](./evidence/README.md) |
 | **Tổng cộng (Kiệt)** | **2.5 giờ** | Nhiệm vụ đã hoàn thành. | - |
+
+### 2.2. Tạ Thùy Phương Vy (`24110069`)
+
+| Ngày | Thời lượng | Đầu việc đã thực hiện | Kết quả / Minh chứng |
+| :--- | :---: | :--- | :--- |
+| `21/12/2026` | 2.5 giờ | Kiểm tra Log Group của AWS Lambda (`/aws/lambda/attendance-payroll-pdf-generator`) trên CloudWatch Logs (`us-east-1`); bật **Instance log streaming to CloudWatch Logs** (`Retention: 7 days`, `Lifecycle: Delete logs upon termination`) cho môi trường Elastic Beanstalk `attendance-payroll-env`; kiểm tra log `gunicorn 23.0.0` trong `/aws/elasticbeanstalk/attendance-payroll-env/var/log/web.stdout.log` và log `GET /health` (`200`) trong `nginx/access.log` (stream `i-0b080022b7e01c3a5`) đổ về CloudWatch Logs; xác nhận RDS `attendance-payroll-db` vẫn đang giữ trạng thái `Stopped temporarily`; chụp 3 ảnh minh chứng duy nhất và cập nhật nhật ký công việc Tuần 3. | [`evidence/README.md`](./evidence/README.md), [`evidence/cloudwatch_logs_lambda.png`](./evidence/cloudwatch_logs_lambda.png), [`evidence/eb_log_streaming_enabled.png`](./evidence/eb_log_streaming_enabled.png), [`evidence/cloudwatch_logs_eb.png`](./evidence/cloudwatch_logs_eb.png) |
+| **Tổng cộng (Vy)** | **2.5 giờ** | Nhiệm vụ đã hoàn thành. | - |
