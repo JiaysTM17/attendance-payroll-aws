@@ -9,35 +9,39 @@
 ## 1. Kết quả rà soát bảo mật hạ tầng AWS Console (`2065-2065-5652`)
 
 1. **Amazon S3 (`206520655652-attendance-payroll-payslips-us-east-1`):**
-   - **Block public access (bucket settings):** Đã xác minh bật **`Block all public access: On`** (chặn toàn bộ truy cập công khai).
-   - **Mã hóa & Phiên bản:** Bật mặc định `SSE-KMS` với khóa `arn:aws:kms:us-east-1:206520655652:key/771d837f-7111-48a6-9711-552fc9f2c28d` và `Versioning: Enabled`.
-   - **Pre-signed URL:** Sinh qua `boto3` cấu hình `signature_version="s3v4"` (thời hạn `300s`).
+   - **Block public access:** Đã kiểm tra và xác nhận bucket đang bật **`Block all public access: On`** để chặn toàn bộ truy cập công khai từ bên ngoài.
+   - **Mã hóa & Phiên bản:** Bucket bật sẵn mã hóa mặc định `SSE-KMS` dùng khóa `arn:aws:kms:us-east-1:206520655652:key/771d837f-7111-48a6-9711-552fc9f2c28d` và bật `Versioning: Enabled`.
+   - **Pre-signed URL:** Các tệp PDF chỉ cho phép tải qua liên kết tạm sinh bằng `boto3` cấu hình `signature_version="s3v4"` (hết hạn sau `300s`).
    - Minh chứng: [`s3_block_public_access.png`](../evidence/s3_block_public_access.png)
+
 2. **Amazon RDS (`attendance-payroll-db`) & Security Group (`sg-05b3d92371ca46cf8`):**
-   - **Truy cập mạng:** `Publicly accessible: No`, đặt trong 2 Private Subnets (`attendance-payroll-week1-foundation-dbsubnetgroup-ljnde8ii4cr2`).
-   - **Inbound rules (`sg-05b3d92371ca46cf8`):** Chỉ có đúng `1` rule cho phép `PostgreSQL (TCP 5432)` từ nguồn **`sg-0192b6f931bea44dd`** (`WebAppSecurityGroup`), không mở `0.0.0.0/0`.
+   - **Truy cập mạng:** DB tắt truy cập công khai (`Publicly accessible: No`), nằm trong 2 Private Subnets (`attendance-payroll-week1-foundation-dbsubnetgroup-ljnde8ii4cr2`).
+   - **Inbound rules (`sg-05b3d92371ca46cf8`):** Chỉ mở đúng 1 rule cho cổng `PostgreSQL (TCP 5432)` nhận kết nối từ **`sg-0192b6f931bea44dd`** (`WebAppSecurityGroup`), không mở `0.0.0.0/0`.
    - Minh chứng: [`rds_sg_inbound_5432.png`](../evidence/rds_sg_inbound_5432.png)
-3. **Rà soát bí mật trên GitHub Repository (`attendance-payroll-aws`):**
-   - Quét toàn bộ tệp mã nguồn và tài liệu (`ASIA*`, `AKIA*`, `aws_secret_access_key`, `aws_session_token`, mật khẩu RDS): **0 phát hiện lộ thông tin nhạy cảm (`Secret scan hits: []`)**.
-   - Toàn bộ tài nguyên đều dùng `LabRole` / `LabInstanceProfile`, không tạo mới IAM User/Role.
+
+3. **Rà soát thông tin nhạy cảm trên GitHub (`attendance-payroll-aws`):**
+   - Đã kiểm tra lại toàn bộ mã nguồn, file cấu hình và tài liệu (tìm các chuỗi khóa AWS như `AKIA`/`ASIA`, `aws_secret_access_key`, `aws_session_token`, mật khẩu DB): không có thông tin nhạy cảm nào bị đưa lên repo.
+   - Toàn bộ dịch vụ đều dùng `LabRole` / `LabInstanceProfile` theo quy định Learner Lab, không tạo thêm IAM User hay Role mới.
 
 ---
 
 ## 2. Kiểm thử mã hóa KMS & Các luồng tích hợp nghiệp vụ
 
-1. **Kiểm chứng mã hóa trường nhạy cảm (`services/kms_service.py`):**
-   - Khi tạo nhân viên mới (`NV003`, `tax_code="8034567890"`, `bank_account="19039998887771"`), dữ liệu lưu trực tiếp trong bảng `employees` là bản mã (không phải plaintext) và chỉ được giải mã khi vai trò `HR` truy vấn `GET /api/employees`.
-2. **Kiểm thử đầy đủ các luồng nghiệp vụ & phân quyền RBAC:**
-   - **Nhân viên (`bao.tq@smallbiz.local`):** Check-in -> Check-out (`worked_hours=8.0`, `overtime_hours=1.5`) -> Gửi đơn nghỉ phép (`ANNUAL`, `2026-12-24` đến `2026-12-25`). Xác nhận tài khoản `EMPLOYEE` bị chặn `403 Forbidden` khi gọi `GET /api/employees` hoặc `PUT /api/leaves/<id>/decision`.
-   - **HR (`hr.demo@smallbiz.local`):** Duyệt đơn nghỉ phép (`APPROVED`), thêm nhân viên `NV003` (KMS), cập nhật `payroll_rules`, chạy & chốt bảng lương `12/2026` (`FINALIZED`).
-   - Kết quả chạy kiểm thử tự động: **`ALL E2E + RBAC + KMS CIPHERTEXT CHECKS PASSED!`** (cùng bộ unit test Backend `6/6 pass`).
-3. **Kiểm thử trực tiếp trên URL Elastic Beanstalk thật sau khi Rebuild environment:**
-   - Sau khi thực hiện **Actions -> Rebuild environment** trên `attendance-payroll-env` (`e-gmi5titdy7`), đường dẫn `http://attendance-payroll-env.eba-2rcvnnje.us-east-1.elasticbeanstalk.com/health` trả **`200 OK`** (`{"service":"attendance-payroll-webapp","status":"ok"}`).
-   - Đã thực hiện chạy thật toàn bộ các luồng trên URL Elastic Beanstalk nối với RDS `attendance-payroll-db`: `bao.tq` Check-in -> Check-out (`8.0 giờ`, `1.5 giờ OT`) -> gửi đơn nghỉ phép `ANNUAL` (`2026-12-24` đến `2026-12-25`); `hr.demo` duyệt đơn nghỉ phép (`APPROVED`), thêm mới nhân viên `NV003` (`Le Thi Hoa`) mã hóa & giải mã KMS thật trên AWS (`8034567890` / `19039998887771`) và lưu quy tắc tính lương.
+1. **Kiểm tra dữ liệu mã hóa KMS (`services/kms_service.py`):**
+   - Khi HR tạo nhân viên mới (`NV003`, MST `"8034567890"`, STK `"19039998887771"`), giá trị lưu xuống cột `tax_code_encrypted` và `bank_account_encrypted` trong bảng `employees` là chuỗi đã mã hóa, không lưu dạng chữ thường (plaintext). Dữ liệu chỉ được giải mã khi tài khoản `HR` truy vấn hợp lệ qua API `GET /api/employees`.
+
+2. **Kiểm thử luồng nghiệp vụ & phân quyền RBAC:**
+   - **Phía nhân viên (`bao.tq@smallbiz.local`):** Thực hiện Check-in, Check-out (`worked_hours=8.0`, `overtime_hours=1.5`) và gửi đơn xin nghỉ phép (`ANNUAL`, từ `2026-12-24` đến `2026-12-25`). Thử gọi các API quản trị như `GET /api/employees` hoặc `PUT /api/leaves/<id>/decision` bằng tài khoản nhân viên đều bị hệ thống chặn với mã `403 Forbidden`.
+   - **Phía HR (`hr.demo@smallbiz.local`):** Duyệt đơn nghỉ phép sang trạng thái `APPROVED`, thêm nhân viên `NV003` (mã hóa KMS), cập nhật quy tắc tính lương (`payroll_rules`), chạy tính lương và chốt bảng lương `12/2026` (`FINALIZED`).
+   - Chạy lại bộ unit test `test_backend.py` đạt `6/6` test case, đồng thời xác nhận các luồng E2E, RBAC và lưu bản mã KMS hoạt động đúng.
+
+3. **Kiểm thử trực tiếp trên Elastic Beanstalk nối với RDS thật:**
+   - Sau khi thực hiện **Actions -> Rebuild environment** cho `attendance-payroll-env` (`e-gmi5titdy7`), truy cập `/health` trên `http://attendance-payroll-env.eba-2rcvnnje.us-east-1.elasticbeanstalk.com/health` trả về `200 OK` (`{"service":"attendance-payroll-webapp","status":"ok"}`).
+   - Đã thao tác kiểm thử đầy đủ trên giao diện web thật kết nối `attendance-payroll-db`: nhân viên `bao.tq` Check-in/Check-out (`8.0 giờ`, `1.5 giờ OT`) và gửi đơn nghỉ phép; `hr.demo` duyệt đơn `APPROVED`, thêm nhân viên `NV003` (`Le Thi Hoa`) giải mã MST/STK qua AWS KMS thật (`8034567890` / `19039998887771`) và lưu cấu hình tính lương.
    - Minh chứng: [`e2e_leave_approved.png`](../evidence/e2e_leave_approved.png) và [`e2e_hr_add_employee_kms.png`](../evidence/e2e_hr_add_employee_kms.png).
 
 ---
 
-## 3. Quản lý chi phí cuối phiên
-- Đã thực hiện **Stop temporarily** cho `attendance-payroll-db` ngay sau khi hoàn tất kiểm thử tích hợp & rà soát bảo mật trên AWS Console (`Status: Stopping` -> `Stopped temporarily`).
+## 3. Tạm dừng tài nguyên cuối buổi
+- Sau khi hoàn tất kiểm thử và chụp ảnh minh chứng, đã bấm **Stop temporarily** cho RDS `attendance-payroll-db` (`Status: Stopping` -> `Stopped temporarily`) để tiết kiệm ngân sách AWS Learner Lab.
 - Minh chứng: [`rds_stopped_audit.png`](../evidence/rds_stopped_audit.png)

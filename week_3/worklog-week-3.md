@@ -14,7 +14,7 @@
 
 | Nhóm công việc | Người phụ trách | Nội dung thực hiện | Sản phẩm đối chiếu |
 | :--- | :--- | :--- | :--- |
-| **Kiểm thử tích hợp, Bảo mật KMS, CloudWatch Alarm RDS & Scripts** | Trương Gia Kiệt (`24110032`) | Kiểm thử tích hợp khép kín các luồng trên Elastic Beanstalk + RDS, xác minh mã hóa KMS trong DB, rà soát bảo mật S3/RDS/GitHub; cấu hình CloudWatch Alarm cho RDS; viết phần RDS trong IaC CloudFormation và các kịch bản PowerShell tự động hóa. | [`docs/integration-and-security-audit.md`](./docs/integration-and-security-audit.md), [`evidence/README.md`](./evidence/README.md) |
+| **Kiểm thử tích hợp, Bảo mật KMS, CloudWatch Alarm RDS & Scripts** | Trương Gia Kiệt (`24110032`) | Kiểm thử tích hợp đầy đủ các luồng trên Elastic Beanstalk + RDS, kiểm tra dữ liệu mã hóa KMS trong DB, rà soát bảo mật S3/RDS/GitHub; cấu hình CloudWatch Alarm cho RDS; viết phần RDS trong IaC CloudFormation và các kịch bản PowerShell tự động hóa. | [`docs/integration-and-security-audit.md`](./docs/integration-and-security-audit.md), [`evidence/README.md`](./evidence/README.md) |
 | **Giám sát CloudWatch (Logs, Alarms, Dashboard), IaC & Tổng hợp báo cáo** | Tạ Thùy Phương Vy (`24110069`) | Kiểm tra CloudWatch Logs (Lambda) và bật Instance log streaming cho Elastic Beanstalk; cấu hình CloudWatch Alarms (Lambda/EB) nối SNS và dựng CloudWatch Dashboard; hoàn thiện IaC CloudFormation (`platform-monitoring-week3.yaml`) và tổng hợp `week_3/README.md`. | - |
 
 ---
@@ -23,7 +23,7 @@
 
 ### 2.1. Trương Gia Kiệt (`24110032`)
 
-| Phiên làm việc | Thời lượng | Đầu việc đã thực hiện | Kết quả / Minh chứng |
+| Ngày | Thời lượng | Đầu việc đã thực hiện | Kết quả / Minh chứng |
 | :--- | :---: | :--- | :--- |
-| Phiên `21/12/2026` | 2.5 giờ | Bật lại RDS `attendance-payroll-db`, kiểm tra bảo mật S3 (`Block all public access: On`) và Inbound rules của `RDSSecurityGroup` (`sg-05b3d92371ca46cf8` chỉ nhận TCP `5432` từ `sg-0192b6f931bea44dd`); quét toàn bộ repo GitHub không lộ secrets; Rebuild Elastic Beanstalk (`200 OK /health`) và chạy kiểm thử thật trên URL EB + RDS các luồng Check-out OT `1.5`, gửi & duyệt đơn nghỉ phép (`APPROVED`), thêm nhân viên `NV003` mã hóa/giải mã KMS thật, lưu `payroll_rules`, kiểm chứng RBAC `403` và ciphertext DB; Stop RDS cuối phiên; viết `integration-and-security-audit.md` và chụp 5 ảnh minh chứng duy nhất. | [`docs/integration-and-security-audit.md`](./docs/integration-and-security-audit.md), [`evidence/README.md`](./evidence/README.md) |
+| `21/12/2026` | 2.5 giờ | Khởi động lại RDS `attendance-payroll-db`, kiểm tra cấu hình `Block all public access: On` trên S3 và Inbound rules của `RDSSecurityGroup` (`sg-05b3d92371ca46cf8` chỉ nhận TCP `5432` từ `sg-0192b6f931bea44dd`); rà soát toàn bộ repo GitHub không để lộ khóa bí mật; Rebuild lại Elastic Beanstalk (`200 OK /health`) và kiểm thử trực tiếp trên URL EB + RDS các luồng Check-out OT `1.5`, gửi và duyệt đơn nghỉ phép (`APPROVED`), thêm nhân viên `NV003` mã hóa/giải mã KMS thật, lưu `payroll_rules`, kiểm tra RBAC `403` và bản mã trong DB; Stop RDS cuối buổi; viết báo cáo `integration-and-security-audit.md` và chụp 5 ảnh minh chứng duy nhất. | [`docs/integration-and-security-audit.md`](./docs/integration-and-security-audit.md), [`evidence/README.md`](./evidence/README.md) |
 | **Tổng cộng (Kiệt)** | **2.5 giờ** | Nhiệm vụ đã hoàn thành. | - |
