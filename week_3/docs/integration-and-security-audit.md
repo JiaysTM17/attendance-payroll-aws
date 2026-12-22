@@ -45,3 +45,22 @@
 ## 3. Tạm dừng tài nguyên cuối buổi
 - Sau khi hoàn tất kiểm thử và chụp ảnh minh chứng, đã bấm **Stop temporarily** cho RDS `attendance-payroll-db` (`Status: Stopping` -> `Stopped temporarily`) để tiết kiệm ngân sách AWS Learner Lab.
 - Minh chứng: [`rds_stopped_audit.png`](../evidence/rds_stopped_audit.png)
+
+---
+
+## 4. Giám sát CloudWatch Alarm cho Amazon RDS (`AttendancePayroll-RDS-HighCPU`)
+
+1. **Thông số cấu hình Alarm (`us-east-1`):**
+   - **Tên Alarm:** `AttendancePayroll-RDS-HighCPU` (`arn:aws:cloudwatch:us-east-1:206520655652:alarm:AttendancePayroll-RDS-HighCPU`)
+   - **Metric theo dõi:** Namespace `AWS/RDS`, Metric `CPUUtilization`, Dimension `DBInstanceIdentifier = attendance-payroll-db`
+   - **Ngưỡng cảnh báo:** `Average >= 80%` trong `1` chu kỳ `5 phút` (`300s`), `Treat missing data as notBreaching`
+   - **Hành động cảnh báo:** Gửi thông báo tới SNS Topic `arn:aws:sns:us-east-1:206520655652:AttendancePayroll-notifications`
+   - **Tags:** `Project = AttendancePayroll` | `Owner = 24110069_24110032`
+   - Minh chứng: [`cw_alarm_rds_high_cpu.png`](../evidence/cw_alarm_rds_high_cpu.png)
+
+2. **Xử lý lỗi quyền KMS & Kiểm thử kích hoạt cảnh báo SNS:**
+   - Khi thử chuyển trạng thái bằng lệnh `aws cloudwatch set-alarm-state --state-value ALARM`, hệ thống ghi nhận lỗi quyền vì SNS Topic đang bật mã hóa KMS (`771d837f-7111-48a6-9711-552fc9f2c28d`) nhưng Key Policy chưa cấp quyền cho dịch vụ `cloudwatch.amazonaws.com`.
+   - Đã cập nhật Default Key Policy trên KMS Key `771d837f-7111-48a6-9711-552fc9f2c28d`, bổ sung statement `AllowCloudWatchAlarmsUseOfKey` cho phép `cloudwatch.amazonaws.com` thực hiện `kms:Decrypt` và `kms:GenerateDataKey*`.
+   - Chạy lại `set-alarm-state` sang `ALARM`, tab **History** xác nhận **`Successfully executed action arn:aws:sns:us-east-1:206520655652:AttendancePayroll-notifications`** và hộp thư `24110032@student.hcmute.edu.vn` đã nhận được email cảnh báo thật từ AWS Notifications; sau đó đặt lại trạng thái về `OK` và kiểm tra RDS `attendance-payroll-db` vẫn giữ trạng thái `Stopped temporarily`.
+   - Minh chứng: [`cw_alarm_rds_triggered.png`](../evidence/cw_alarm_rds_triggered.png) và [`cw_alarm_rds_sns_email.png`](../evidence/cw_alarm_rds_sns_email.png)
+
