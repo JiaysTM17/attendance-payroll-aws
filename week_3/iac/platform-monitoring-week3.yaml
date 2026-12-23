@@ -1,0 +1,275 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >
+  Attendance and Payroll System - Week 3 Platform & Monitoring Stack
+  (Amazon RDS PostgreSQL KMS-encrypted + AWS Lambda + Amazon CloudWatch Alarms & Dashboard)
+
+Parameters:
+  ProjectName:
+    Type: String
+    Default: AttendancePayroll
+  OwnerName:
+    Type: String
+    Default: 24110069_24110032
+  ResourceSuffix:
+    Type: String
+    Default: -iac
+    Description: Suffix for test stack resources so deploying does not collide with Week 2 live resources.
+  DBSubnetGroupName:
+    Type: String
+    Description: DBSubnetGroupName output from Week 1 foundation stack.
+  RDSSecurityGroupId:
+    Type: AWS::EC2::SecurityGroup::Id
+    Description: RDSSecurityGroupId output from Week 1 foundation stack.
+  KMSKeyArn:
+    Type: String
+    Description: KMSKeyArn output from Week 1 foundation stack.
+  DBName:
+    Type: String
+    Default: attendance_payroll
+  DBUsername:
+    Type: String
+    Default: postgres
+  DBPassword:
+    Type: String
+    NoEcho: true
+    MinLength: 8
+    Description: Master password for RDS PostgreSQL (passed at deploy time, never hardcoded).
+  PaySlipBucketName:
+    Type: String
+    Description: PaySlipBucketName output from Week 1 foundation stack.
+  SNSTopicArn:
+    Type: String
+    Description: SNSTopicArn output from Week 1 foundation stack.
+  LambdaS3Key:
+    Type: String
+    Default: iac/payslip_lambda.zip
+    Description: S3 object key where payslip_lambda.zip is uploaded before deployment.
+  MonitoredDBInstanceId:
+    Type: String
+    Default: attendance-payroll-db
+    Description: Existing Week 2 RDS instance identifier monitored by CloudWatch.
+  MonitoredLambdaFunctionName:
+    Type: String
+    Default: attendance-payroll-pdf-generator
+    Description: Existing Week 2 Lambda function name monitored by CloudWatch.
+  MonitoredEC2InstanceId:
+    Type: String
+    Default: i-03d82959ae5b7d5df
+    Description: Elastic Beanstalk EC2 instance ID monitored by CloudWatch.
+
+Resources:
+  # 1. Amazon RDS PostgreSQL (Private Subnets + KMS Encryption + gp3 20GB) - Kiet
+  PayrollRDSInstance:
+    Type: AWS::RDS::DBInstance
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      DBInstanceIdentifier: !Sub 'attendance-payroll-db${ResourceSuffix}'
+      DBInstanceClass: db.t3.micro
+      Engine: postgres
+      AllocatedStorage: 20
+      StorageType: gp3
+      StorageEncrypted: true
+      KmsKeyId: !Ref KMSKeyArn
+      DBName: !Ref DBName
+      MasterUsername: !Ref DBUsername
+      MasterUserPassword: !Ref DBPassword
+      DBSubnetGroupName: !Ref DBSubnetGroupName
+      VPCSecurityGroups:
+        - !Ref RDSSecurityGroupId
+      PubliclyAccessible: false
+      BackupRetentionPeriod: 1
+      Tags:
+        - Key: Name
+          Value: !Sub 'attendance-payroll-db${ResourceSuffix}'
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Owner
+          Value: !Ref OwnerName
+
+  # 2. AWS Lambda Function (Payslip PDF Generator using LabRole & S3 zip package) - Vy
+  PayrollPdfGeneratorLambda:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: !Sub 'attendance-payroll-pdf-generator${ResourceSuffix}'
+      Runtime: python3.12
+      Handler: lambda_function.lambda_handler
+      Role: !Sub 'arn:aws:iam::${AWS::AccountId}:role/LabRole'
+      Timeout: 30
+      MemorySize: 256
+      Code:
+        S3Bucket: !Ref PaySlipBucketName
+        S3Key: !Ref LambdaS3Key
+      Environment:
+        Variables:
+          S3_BUCKET: !Ref PaySlipBucketName
+          SNS_TOPIC_ARN: !Ref SNSTopicArn
+          KMS_KEY_ID: !Ref KMSKeyArn
+      Tags:
+        - Key: Name
+          Value: !Sub 'attendance-payroll-pdf-generator${ResourceSuffix}'
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Owner
+          Value: !Ref OwnerName
+
+  # 3. Amazon CloudWatch Alarms (Lambda, RDS, Elastic Beanstalk EC2 -> SNS) - Kiet & Vy
+  LambdaErrorsAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub 'AttendancePayroll-Lambda-Errors${ResourceSuffix}'
+      AlarmDescription: Alert when payslip Lambda function records 1 or more errors
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref MonitoredLambdaFunctionName
+      Statistic: Sum
+      Period: 60
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions:
+        - !Ref SNSTopicArn
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Owner
+          Value: !Ref OwnerName
+
+  RDSHighCPUAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub 'AttendancePayroll-RDS-HighCPU${ResourceSuffix}'
+      AlarmDescription: Alert when RDS PostgreSQL CPUUtilization >= 80%
+      Namespace: AWS/RDS
+      MetricName: CPUUtilization
+      Dimensions:
+        - Name: DBInstanceIdentifier
+          Value: !Ref MonitoredDBInstanceId
+      Statistic: Average
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 80
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions:
+        - !Ref SNSTopicArn
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Owner
+          Value: !Ref OwnerName
+
+  EBHighCPUAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: !Sub 'AttendancePayroll-EB-HighCPU${ResourceSuffix}'
+      AlarmDescription: Alert when Elastic Beanstalk EC2 CPUUtilization >= 80%
+      Namespace: AWS/EC2
+      MetricName: CPUUtilization
+      Dimensions:
+        - Name: InstanceId
+          Value: !Ref MonitoredEC2InstanceId
+      Statistic: Average
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 80
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions:
+        - !Ref SNSTopicArn
+      Tags:
+        - Key: Project
+          Value: !Ref ProjectName
+        - Key: Owner
+          Value: !Ref OwnerName
+
+  # 4. Amazon CloudWatch Dashboard (No Tags property supported in CloudFormation) - Vy
+  MonitoringDashboard:
+    Type: AWS::CloudWatch::Dashboard
+    Properties:
+      DashboardName: !Sub 'AttendancePayroll-Dashboard${ResourceSuffix}'
+      DashboardBody: !Sub |
+        {
+          "widgets": [
+            {
+              "type": "metric",
+              "x": 0,
+              "y": 0,
+              "width": 8,
+              "height": 6,
+              "properties": {
+                "title": "AWS Lambda (${MonitoredLambdaFunctionName})",
+                "region": "${AWS::Region}",
+                "view": "timeSeries",
+                "metrics": [
+                  [ "AWS/Lambda", "Invocations", "FunctionName", "${MonitoredLambdaFunctionName}" ],
+                  [ ".", "Errors", ".", "." ],
+                  [ ".", "Duration", ".", "." ]
+                ]
+              }
+            },
+            {
+              "type": "metric",
+              "x": 8,
+              "y": 0,
+              "width": 8,
+              "height": 6,
+              "properties": {
+                "title": "Amazon RDS (${MonitoredDBInstanceId})",
+                "region": "${AWS::Region}",
+                "view": "timeSeries",
+                "metrics": [
+                  [ "AWS/RDS", "CPUUtilization", "DBInstanceIdentifier", "${MonitoredDBInstanceId}" ],
+                  [ ".", "DatabaseConnections", ".", "." ],
+                  [ ".", "FreeStorageSpace", ".", "." ]
+                ]
+              }
+            },
+            {
+              "type": "metric",
+              "x": 16,
+              "y": 0,
+              "width": 8,
+              "height": 6,
+              "properties": {
+                "title": "Elastic Beanstalk EC2 (${MonitoredEC2InstanceId})",
+                "region": "${AWS::Region}",
+                "view": "timeSeries",
+                "metrics": [
+                  [ "AWS/EC2", "CPUUtilization", "InstanceId", "${MonitoredEC2InstanceId}" ],
+                  [ ".", "NetworkIn", ".", "." ],
+                  [ ".", "NetworkOut", ".", "." ]
+                ]
+              }
+            }
+          ]
+        }
+
+Outputs:
+  RDSEndpoint:
+    Description: Endpoint address of the RDS PostgreSQL instance
+    Value: !GetAtt PayrollRDSInstance.Endpoint.Address
+  RDSPort:
+    Description: Port of the RDS PostgreSQL instance
+    Value: !GetAtt PayrollRDSInstance.Endpoint.Port
+  RDSInstanceId:
+    Description: Identifier of the RDS PostgreSQL instance
+    Value: !Ref PayrollRDSInstance
+  LambdaFunctionArn:
+    Description: ARN of the Payslip PDF Lambda function
+    Value: !GetAtt PayrollPdfGeneratorLambda.Arn
+  DashboardName:
+    Description: Name of the CloudWatch monitoring dashboard
+    Value: !Ref MonitoringDashboard
+  RDSAlarmName:
+    Description: RDS High CPU CloudWatch Alarm name
+    Value: !Ref RDSHighCPUAlarm
+  LambdaAlarmName:
+    Description: Lambda Errors CloudWatch Alarm name
+    Value: !Ref LambdaErrorsAlarm
+  EBAlarmName:
+    Description: Elastic Beanstalk EC2 High CPU CloudWatch Alarm name
+    Value: !Ref EBHighCPUAlarm
