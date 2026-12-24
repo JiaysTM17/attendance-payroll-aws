@@ -14,6 +14,7 @@ Thư mục lưu bộ ảnh chụp minh chứng thực tế duy nhất (không tr
 | [`cw_alarm_rds_high_cpu.png`](./cw_alarm_rds_high_cpu.png) | CloudWatch Alarm `AttendancePayroll-RDS-HighCPU` (`AWS/RDS`, `CPUUtilization >= 80%`, trạng thái `OK`) gắn hành động gửi thông báo tới SNS Topic `AttendancePayroll-notifications`. |
 | [`cw_alarm_rds_triggered.png`](./cw_alarm_rds_triggered.png) | Lịch sử kiểm thử `set-alarm-state` (`OK -> In alarm -> OK`) sau khi cấp quyền KMS cho `cloudwatch.amazonaws.com`, xác nhận `Successfully executed action` tới SNS Topic `AttendancePayroll-notifications`. |
 | [`cw_alarm_rds_sns_email.png`](./cw_alarm_rds_sns_email.png) | Email cảnh báo thật từ AWS Notifications (`AttendancePayroll-RDS-HighCPU`, `OK -> ALARM`) gửi về hộp thư `24110032@student.hcmute.edu.vn` qua SNS Topic `AttendancePayroll-notifications`. |
+| [`rds_stopped_final.png`](./rds_stopped_final.png) | Xác nhận cuối tuần `attendance-payroll-db` giữ nguyên trạng thái `Stopped temporarily` sau khi hoàn tất rà soát tài nguyên và kiểm tra chi phí Learner Lab. |
 
 ## 2. Minh chứng Giám sát Amazon CloudWatch (Tạ Thùy Phương Vy - `24110069`)
 
@@ -27,3 +28,4 @@ Thư mục lưu bộ ảnh chụp minh chứng thực tế duy nhất (không tr
 | [`cw_alarm_lambda_sns_email.png`](./cw_alarm_lambda_sns_email.png) | Email cảnh báo thật từ AWS Notifications (`AttendancePayroll-Lambda-Errors`, `OK -> ALARM`) gửi qua SNS Topic `AttendancePayroll-notifications` về hộp thư nhận thông báo của nhóm. |
 | [`cw_dashboard.png`](./cw_dashboard.png) | CloudWatch Dashboard `AttendancePayroll-Dashboard` hiển thị đầy đủ 3 nhóm chỉ số của AWS Lambda (`attendance-payroll-pdf-generator`), Amazon RDS (`attendance-payroll-db`) và Elastic Beanstalk EC2 (`i-03d82959ae5b7d5df`). |
 | [`cfn_stack_week3_outputs.png`](./cfn_stack_week3_outputs.png) | CloudFormation Stack `attendance-payroll-week3-iac` đạt trạng thái `CREATE_COMPLETE` và hiển thị đầy đủ `Outputs (8)` (`RDSEndpoint`, `LambdaFunctionArn`, `DashboardName`, các Alarm) trước khi dọn stack test. |
+| [`aws_billing_week3.png`](./aws_billing_week3.png) | Màn hình Cost Explorer (`Account ID: 2065-2065-5652`) ghi nhận chi phí tháng `12/2026` đến thời điểm tổng kết Tuần 3 là `$3.92` USD (`EC2-Instances: $1.36`, `VPC: $1.26`, `RDS: $0.83`, `KMS: $0.36`, `EC2-Other: $0.11`). |
