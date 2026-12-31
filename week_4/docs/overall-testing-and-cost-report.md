@@ -58,6 +58,33 @@ Thực hiện kiểm thử trực tiếp các API trên URL Elastic Beanstalk `h
 
 ---
 
-## 2. Thống kê và Giải pháp tối ưu chi phí cuối kỳ (Cập nhật ở Ngày 3)
+## 2. Thống kê và Giải pháp tối ưu chi phí cuối kỳ (Ngày 3 — Tạ Thùy Phương Vy)
 
-*(Mục này sẽ được Tạ Thùy Phương Vy cập nhật sau khi hoàn tất quay Video Demo và chụp Cost Explorer cuối đợt tại Ngày 3, bảo đảm tổng chi phí `<= 50 USD` theo đúng quy định "quay xong mới dọn".)*
+### 2.1. Thống kê chi phí trên AWS Cost Explorer (`2026-12-01` – `2026-12-31`)
+Sau khi hoàn tất quay Video Demo (`demo-full.mp4`), nhóm kiểm tra **Billing and Cost Management / Cost Explorer** trên tài khoản `206520655652` (Net unblended costs, loại trừ Credit/Refund):
+
+- **Tổng chi phí thực tế tháng 12/2026:** **`$11.30 USD`** (dự báo cuối tháng `$11.94 USD`), hoàn toàn an toàn trong hạn mức **`$50.00 USD`** của AWS Academy Learner Lab.
+- **Chi tiết chi phí theo từng dịch vụ:**
+
+| STT | Dịch vụ AWS | Chi phí thực tế (USD) | Ghi chú |
+| :-: | :--- | :---: | :--- |
+| 1 | `EC2-Instances` (`t3.micro` Elastic Beanstalk) | `$3.60` | Chạy `Single instance`, không dùng ALB/Auto Scaling |
+| 2 | `VPC` (Public IPv4 / Elastic IP & lưu lượng) | `$3.33` | Không dùng NAT Gateway |
+| 3 | `Relational Database Service` (`db.t3.micro` PostgreSQL) | `$3.01` | Dừng `Stop temporarily` cuối mỗi phiên làm việc |
+| 4 | `Key Management Service` (KMS) | `$0.65` | 1 Customer Managed Key (`771d837f-...`) |
+| 5 | `CloudWatch` (Logs, 3 Alarms, Dashboard) | `$0.40` | Đặt Log Retention `7 ngày` |
+| 6 | `EC2-Other` (EBS `gp3`) | `$0.30` | Dung lượng trong giới hạn `<= 100 GB` |
+| 7 | `S3`, `Lambda`, `SNS`, `CloudFormation`, `CloudShell`, `SQS` | `$0.00` | Nằm trong Free Tier / mức sử dụng thấp |
+| **Tổng cộng** | **13 dịch vụ** | **`$11.30 USD`** | **Đạt yêu cầu `<= $50.00 USD`** |
+
+### 2.2. Các giải pháp tối ưu chi phí đã áp dụng suốt 4 tuần
+1. **Dừng Amazon RDS cuối mỗi phiên (`manage-session.ps1 -Action stop` & `cleanup-final.ps1`):** Giảm tối đa giờ tính phí `db.t3.micro` khi không thao tác.
+2. **Kiến trúc `Single instance` trên Elastic Beanstalk:** Không tạo Application Load Balancer hay NAT Gateway, tránh phát sinh cước nền theo giờ.
+3. **Đặt Log Retention `7 days` cho CloudWatch Logs:** Tránh tích lũy dung lượng log lâu dài trên `/aws/elasticbeanstalk/attendance-payroll-env`.
+4. **Xóa sạch CloudFormation stack test ngay sau khi kiểm chứng (`cleanup-week3.ps1`):** Đảm bảo không chạy song song tài nguyên dư thừa trong suốt Tuần 3–4.
+5. **Minh chứng Cost Explorer & Dọn dẹp cuối kỳ:**
+   - `week_4/evidence/w4_cost_explorer_final_vy.png`: Tổng quan Cost Explorer (`$11.30 USD`).
+   - `week_4/evidence/w4_cost_breakdown_vy.png`: Chi tiết chi phí theo từng dịch vụ.
+   - `week_4/evidence/w4_cfn_no_test_stack_kiet.png`: Xác nhận không còn stack test `attendance-payroll-week3-iac`.
+   - `week_4/evidence/w4_rds_stopped_final_kiet.png`: Xác nhận RDS `attendance-payroll-db` đã thực hiện `Stop temporarily`.
+   - `week_4/evidence/w4_ec2_final_state_kiet.png`: Trạng thái EC2 `i-0c58a363eac13fc30` (`t3.micro`).
