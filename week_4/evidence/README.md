@@ -16,6 +16,9 @@
 | 4 | [`w4_cw_logs_lambda_vy.png`](./w4_cw_logs_lambda_vy.png) | CloudWatch Logs (`/aws/lambda/attendance-payroll-pdf-generator`) stream ngày `2026/12/27` ghi nhận 4 lượt invoke Lambda xuất PDF thành công (`0` lỗi). | Có `Account ID: 206520655652`, Region `N. Virginia`, timestamp UTC. |
 | 5 | [`w4_cw_dashboard_1h_vy.png`](./w4_cw_dashboard_1h_vy.png) | CloudWatch Dashboard `AttendancePayroll-Dashboard` (khung `1h`) cập nhật số liệu Lambda (`4` Invocations) và RDS (`CPUUtilization`, `FreeStorageSpace` `18.39G`). | Có `Account ID: 206520655652`, Region `N. Virginia`. |
 | 6 | [`w4_sns_email_11_2026_vy.png`](./w4_sns_email_11_2026_vy.png) | Email thông báo thật từ AWS SNS (`[AttendancePayroll] Phieu luong 11/2026 - NV004`, lúc `22:12` ngày `27/12/2026`) xác nhận xuất PDF lên S3 thành công. | Duy nhất, không trùng MD5. |
+| 7 | [`w4_cost_explorer_final_vy.png`](./w4_cost_explorer_final_vy.png) | AWS Cost Explorer (`2026-12-01` – `2026-12-31`) xác nhận tổng chi phí cuối kỳ là **`$11.30 USD`** (an toàn trong hạn mức `$50.00 USD`). | Có `Account ID: 206520655652`, Region Global/Billing. |
+| 8 | [`w4_cost_breakdown_vy.png`](./w4_cost_breakdown_vy.png) | Bảng chi tiết chi phí theo từng dịch vụ trên Cost Explorer (`EC2-Instances $3.60`, `VPC $3.33`, `RDS $3.01`, `KMS $0.65`, `CloudWatch $0.40`, `EC2-Other $0.30`). | Có `Account ID: 206520655652`. |
+
 
 ---
 
